@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MMA ARENA | Blood & Glory Championship</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN ÉLITE -->
+    <div id="pantalla-login">
+        <div class="login-overlay"></div>
+        <div class="login-card">
+            <div class="login-badge">
+                <i class="fas fa-fist-raised"></i>
+                <span>Bienvenido al Octágono</span>
+            </div>
+            <h2>espacio reservado para ganadores</h2>
+            <p class="subtitle">SOLO GUERREROS CON CONTRATO FIRMADO</p>
+            
+            <form id="formAcceso">
+                <div class="form-group">
+                    <label><i class="fas fa-user-ninja"></i> ingresa tu apodo</label>
+                    <input type="text" id="nombre" placeholder="ej: guerrero" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-skull"></i> CÓDIGO DE COMBATE</label>
+                    <input type="password" id="pass" placeholder="fight123" autocomplete="off">
+                </div>
+                <button type="submit" class="btn-entrar">
+                    <span>FIRMAR CONTRATO</span>
+                    <i class="fas fa-hand-fist"></i>
+                </button>
+            </form>
+            <p id="error-msg"></p>
+            <div class="demo-creds">
+                <span><i class="fas fa-lock-open"></i> demo: guerrero / fight123</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL - ARENA -->
+    <div id="contenido-web">
+        <!-- Header hero -->
+        <header class="hero-header">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <div class="hero-tag">OFFICIAL FIGHT NIGHT</div>
+                <h1>MMA <span>CHAMPIONSHIP</span></h1>
+                <div class="hero-divider"></div>
+                <p>violencia & Glory — La élite del octágono</p>
+            </div>
+        </header>
+
+        <!-- Navegación premium -->
+        <nav class="premium-nav">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-dragon"></i>
+                    <span>ARENA</span>
+                </div>
+                <div class="nav-links">
+                    <a href="examen2.0.html" class="active"><i class="fas fa-home"></i> INICIO</a>
+                    <a href="peleadores.html"><i class="fas fa-users"></i> PELEADORES</a>
+                    <a href="ranking.html"><i class="fas fa-chart-line"></i> RANKING</a>
+                    <a href="videos.html"><i class="fas fa-store"></i> Videos</a>
+                    <a href="eventos.html"><i class="fas fa-ticket-alt"></i> EVENTOS</a>
+                </div>
+                <div class="nav-user">
+                    <i class="fas fa-crown"></i>
+                    <span id="nombreGuerreroNav">Guerrero</span>
+                   
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenido dinámico -->
+        <div class="container-arena">
+            <main class="main-fight">
+                <div class="section-title">
+                    <i class="fas fa-fire"></i>
+                    <h2>PRÓXIMA PELEA ESTELAR</h2>
+                    <div class="title-line"></div>
+                </div>
+                <div class="fight-card">
+                    <div class="fighters-preview">
+                        <div class="fighter">
+                            <div class="fighter-avatar">
+                               <img src="ilia.html" alt="Ilia Topuria" class="avatar">
+                            </div>
+                            <h3>ILIA TOPURIA</h3>
+                            <h6>"El Matador"</h6>
+                            <br>
+                            <span>15-0 </span>
+                            <div class="fighter-badge">CAMPEÓN</div>
+                        </div>
+                        <div class="vs-divider">
+                            <span>VS</span>
+                        
+                        </div>
+                        <div class="fighter">
+                            <div class="fighter-avatar">
+                               <img src="justin.html" alt="Justin Gaethje" class="avatar">
+                            </div>
+                            <h3>JUSTIN GAETHJE</h3>
+                            <h6>"The Highlight"</h6>
+                            <br>
+                            <span>25-4</span>
+                            <div class="fighter-badge">RETADOR</div>
+                        </div>
+                    </div>
+                    <div class="fight-info">
+                        <div class="event-date">
+                            <i class="fas fa-calendar-alt"></i> 15 JUNIO 2026
+                        </div>
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> T-MOBILE ARENA, LAS VEGAS
+                        </div>
+                        <div buton id="cambio" class="bet-button">
+                            <i class="fas fa-ticket"></i> RESERVAR ASIENTO
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-highlight">
+
+                    <div class="video-icon">
+                        <a href="videos.html">
+                            <i class="fas fa-play"></i>
+                        </a>
+                    </div>
+
+
+                    <div class="video-text">
+
+                    
+
+                       <strong>HIGHLIGHT REEL</strong> — Lo mejor del último evento
+
+
+
+                    </div>
+                    <div class="video-tag">INSIDER</div>
+                </div>
+            </main>
+
+            <aside class="sidebar-events">
+                <div class="card-aside">
+                    <h3><i class="fas fa-list-ul"></i> PRÓXIMOS EVENTOS</h3>
+                    <ul class="events-list">
+                        <li>
+                            <span class="event-name">UFC 330: Topuria vs Gaethje</span>
+                            <span class="event-status">🔥 Venta activa</span>
+                        </li>
+                        <li>
+                            <span class="event-name">Fight Night: El Chino vs Diego López</span>
+                            <span class="event-status">📅 2 semanas</span>
+                        </li>
+                        <li>
+                            <span class="event-name">Noche de Eliminatorias</span>
+                            <span class="event-status">⚡ Entradas limitadas</span>
+                        </li>
+                        <li>
+                            <span class="event-name">Road to UFC: Finales</span>
+                            <span class="event-status">🏆 Gran final</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-aside ranking-mini">
+                    <h3><i class="fas fa-chart-simple"></i> TOP 5 LIBRA</h3>
+                    <div class="ranking-item"><span>1. Islam Makhachev</span><i class="fas fa-flag-checkered"></i></div>
+                    <div class="ranking-item"><span>2. Charles Oliveira</span><i class="fas fa-medal"></i></div>
+                    <div class="ranking-item"><span>3. Arman Tsarukyan</span><i class="fas fa-arrow-up"></i></div>
+                    <div class="ranking-item"><span>4. Justin Gaethje</span><i class="fas fa-fire"></i></div>
+                    <div class="ranking-item"><span>5. Dustin Poirier</span><i class="fas fa-skull-crossbones"></i></div>
+                </div>
+            </aside>
+        </div>
+
+       
+
+        <footer class="premium-footer">
+            <div class="footer-content">
+                <div class="footer-copy">
+                    <i class="fas fa-copyright"></i> MMA 2026 — Luis Fernando Solis Garcia
+                </div>
+                <div class="footer-social">
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-youtube"></i>
+                </div>
+                <div class="footer-motto">
+                    SANGRE, RESPETO Y GLORIA
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="motor.js"></script>
+</body>
+</html>

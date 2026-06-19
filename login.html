@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MMA ARENA</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+ <!-- PANTALLA DE LOGIN ÉLITE -->
+    <div id="pantalla-login">
+        <div class="login-overlay"></div>
+        <div class="login-card">
+            <div class="login-badge">
+                <i class="fas fa-fist-raised"></i>
+                <span>Bienvenido al Octágono</span>
+            </div>
+            <h2>espacio reservado para ganadores</h2>
+            <p class="subtitle">SOLO GUERREROS CON CONTRATO FIRMADO</p>
+            
+            <form id="formAcceso">
+                <div class="form-group">
+                    <label><i class="fas fa-user-ninja"></i> ingresa tu apodo</label>
+                    <input type="text" id="nombre" placeholder="ej: guerrero" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-skull"></i> CÓDIGO DE COMBATE</label>
+                    <input type="password" id="pass" placeholder="fight123" autocomplete="off">
+                </div>
+                <button type="submit" class="btn-entrar">
+                    <span>FIRMAR CONTRATO</span>
+                    <i class="fas fa-hand-fist"></i>
+                </button>
+            </form>
+            <p id="error-msg"></p>
+            <div class="demo-creds">
+                <span><i class="fas fa-lock-open"></i> demo: guerrero / fight123</span>
+            </div>
+        </div>
+    </div>
+   
+
+</body>
+</html>

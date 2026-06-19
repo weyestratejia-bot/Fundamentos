@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MMA ARENA | Guerreros Élite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800;14..32,900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            font-family: 'Inter', 'Montserrat', sans-serif;
+            color: #f5f5f5;
+        }
+
+        /* Navegación */
+        .premium-nav {
+            background: #050505e6;
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            border-bottom: 1px solid #2c2c2c;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #ef4444;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #e5e7eb;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            padding: 6px 12px;
+            border-radius: 40px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .nav-user {
+            background: #1f1f1f;
+            padding: 6px 16px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-left: 2px solid #ef4444;
+        }
+
+        /* Hero Section */
+        .fighters-hero {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0808 100%);
+            padding: 60px 20px 50px;
+            text-align: center;
+            border-bottom: 2px solid #b91c1c;
+        }
+
+        .fighters-hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(185, 28, 28, 0.2);
+            border: 1px solid #b91c1c;
+            border-radius: 60px;
+            padding: 6px 18px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #f87171;
+            margin-bottom: 20px;
+        }
+
+        /* Galería */
+        .fighters-gallery {
+            max-width: 1400px;
+            margin: 60px auto;
+            padding: 0 30px;
+        }
+
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #2a1a1a;
+            padding-bottom: 20px;
+        }
+
+        .gallery-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gallery-title i {
+            color: #ef4444;
+        }
+
+        .gallery-stats {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            background: #0f0f0f;
+            padding: 6px 14px;
+            border-radius: 40px;
+        }
+
+        /* Grid de tarjetas */
+        .fighters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 35px;
+        }
+
+        /* Tarjeta de peleador */
+        .fighter-card {
+            background: #0f0f0f;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .fighter-card:hover {
+            transform: translateY(-8px);
+            border-color: #b91c1c;
+            box-shadow: 0 20px 40px rgba(185, 28, 28, 0.2);
+        }
+
+        .fighter-card.champion-card {
+            border: 2px solid #facc15;
+            background: linear-gradient(145deg, #1a1205, #0f0a03);
+        }
+
+        .champion-badge-corner {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #facc15;
+            color: #1a1a1a;
+            font-weight: 800;
+            font-size: 0.7rem;
+            padding: 5px 12px;
+            border-radius: 40px;
+            z-index: 3;
+        }
+
+        .fighter-img-container {
+            height: 300px;
+            overflow: hidden;
+            position: relative;
+            background: #1a1a1a;
+        }
+
+        .fighter-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .fighter-card:hover .fighter-img {
+            transform: scale(1.05);
+        }
+
+        .fighter-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, #000000dd, transparent);
+            padding: 20px;
+        }
+
+        .fighter-record {
+            background: #b91c1c;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .fighter-info {
+            padding: 20px;
+        }
+
+        .fighter-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .fighter-card.champion-card .fighter-name {
+            color: #facc15;
+        }
+
+        .fighter-nick {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-bottom: 10px;
+            border-left: 2px solid #b91c1c;
+            padding-left: 10px;
+        }
+
+        .fighter-style {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1a1a;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+
+        .fighter-style i {
+            color: #ef4444;
+        }
+
+        /* Panel de detalle */
+        .fighter-detail-panel {
+            margin-top: 60px;
+            background: #0a0a0a;
+            border-radius: 28px;
+            padding: 30px;
+            border: 1px solid #b91c1c;
+        }
+
+        .empty-detail {
+            text-align: center;
+            padding: 50px;
+            color: #6b7280;
+        }
+
+        .empty-detail i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .detail-inner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .detail-avatar {
+            flex: 1;
+            text-align: center;
+        }
+
+        .detail-avatar img {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #b91c1c;
+        }
+
+        .detail-info {
+            flex: 2;
+        }
+
+        .detail-name {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .detail-nick {
+            color: #ef4444;
+            margin-bottom: 15px;
+        }
+
+        .detail-stats {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            text-align: center;
+            background: #1a1a1a;
+            padding: 10px 15px;
+            border-radius: 16px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #facc15;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #9ca3af;
+        }
+
+        .detail-bio {
+            line-height: 1.6;
+            margin-top: 15px;
+            color: #d1d5db;
+        }
+
+        /* Footer */
+        .premium-footer {
+            background: #030303;
+            border-top: 2px solid #b91c1c;
+            padding: 28px 20px;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-social i {
+            font-size: 1.3rem;
+            margin: 0 8px;
+            cursor: pointer;
+            color: #9ca3af;
+        }
+
+        .footer-motto {
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 0.7rem;
+            color: #f87171;
+        }
+
+        @media (max-width: 700px) {
+            .fighters-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .fighters-hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación -->
+    <nav class="premium-nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-dragon"></i>
+                <span>ARENA</span>
+            </div>
+            <div class="nav-links">
+                <a href="examen2.0.html"><i class="fas fa-home"></i> INICIO</a>
+                <a href="peleadores.html" class="active"><i class="fas fa-users"></i> PELEADORES</a>
+                <a href="ranking.html"><i class="fas fa-chart-line"></i> RANKING</a>
+                <a href="videos.html"><i class="fas fa-video"></i> VIDEOS</a>
+                <a href="eventos.html"><i class="fas fa-ticket-alt"></i> EVENTOS</a>
+            </div>
+            <div class="nav-user">
+                <i class="fas fa-crown"></i>
+                <span id="nombreGuerreroNav">Guerrero</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="fighters-hero">
+        <div class="hero-badge">
+            <i class="fas fa-shield-alt"></i> CONTRATO ÉLITE
+        </div>
+        <h1>GUERREROS <span style="color:#ef4444;">★</span> ARENA</h1>
+        <p>Explora la galería de luchadores élite. Cada guerrero tiene una historia y un estilo.</p>
+    </div>
+
+    <!-- Galería -->
+    <div class="fighters-gallery">
+        <div class="gallery-header">
+            <div class="gallery-title">
+                <i class="fas fa-dragon"></i>
+                <span>LEGIONARIOS</span>
+            </div>
+            <div class="gallery-stats">
+                <i class="fas fa-trophy"></i> <span id="totalFighters">0</span> peleadores
+            </div>
+        </div>
+
+        <div class="fighters-grid" id="fightersGrid"></div>
+
+        <div class="fighter-detail-panel" id="fighterDetailPanel">
+            <div class="empty-detail">
+                <i class="fas fa-hand-fist"></i>
+                <p>Selecciona un guerrero para ver su perfil completo.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="premium-footer">
+        <div class="footer-content">
+            <div class="footer-copy">
+                <i class="fas fa-copyright"></i> MMA 2026 — Luis Fernando Solis Garcia
+            </div>
+            <div class="footer-social">
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+            <div class="footer-motto">
+                SANGRE, RESPETO Y GLORIA
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // DATOS DE LOS PELEADORES
+        // ============================================
+        const fightersData = [
+            {
+                id: 1,
+                name: "Ilia Topuria",
+                nickname: "El Matador",
+                record: "15-0",
+                style: "Striker / Sumisiones",
+                bio: "Ilia Topuria es un prodigio georgiano-español con un récord perfecto. Su pegada es cirugía y su suelo es letal.",
+                image: "ilia.html",
+                champion: true,
+                height: "1.70 m",
+                weight: "66 kg",
+                winsByKO: 10,
+                winsBySub: 5
+            },
+            {
+                id: 2,
+                name: "Islam Makhachev",
+                nickname: "El Águila",
+                record: "25-1",
+                style: "Sambo / Grappling con un boxeo que a evolucionado con los años.",
+                bio: "Un peleador con un gran legado detras de el, actualmente doble campeón.",
+                image: "oso.html",
+                champion: true,
+                height: "1.78 m",
+                weight: "77 kg",
+                winsByKO: 5,
+                winsBySub: 12
+            },
+            {
+                id: 3,
+                name: "Alex Pereira",
+                nickname: "Poatan",
+                record: "9-2",
+                style: "Kickboxing élite",
+                bio: "Ex campeón de dos divisiones en kickboxing. Su poder en manos y piernas es aterrador.",
+                image: "alex.html",
+                champion: false,
+                height: "1.93 m",
+                weight: "84 kg",
+                winsByKO: 8,
+                winsBySub: 0
+            },
+            {
+                id: 4,
+                name: "Jack della Maddalena",
+                nickname: "JDM",
+                record: "18-4",
+                style: "Boxeo elegante y una alta capacidad para finalizar peleas con golpes precisos..",
+                bio: "Excampeón wélter con una de las actuaciones más impresionantes en la historia de la división.",
+                image: "JDM.html",
+                champion: false,
+                height: "1.80 m",
+                weight: "77 kg",
+                winsByKO: 8,
+                winsBySub: 3
+            },
+            {
+                id: 5,
+                name: "Carlos prates",
+                nickname: "The Nightmare",
+                record: "24-7",
+                style: "Un boracho con un estilo completo, codazos, rodillas, golpes de poder.",
+                bio: "Artista del KO, estilo extravagante pero efectivo. Reflejos sobrenaturales.",
+                image: "carlos.html",
+                champion: false,
+                height: "1.85 m",
+                weight: "77 kg",
+                winsByKO: 12,
+                winsBySub: 1
+            },
+            {
+                id: 6,
+                name: "Justin Gaethje",
+                nickname: "The Highlight",
+                record: "25-4",
+                style: "La violencia hecha humano, un peleador que adopto el caos tirando bombas y buscando el KO a toda costa.",
+                bio: "Sin miedo, siempre hacia adelante. Posee una de las mandíbulas más duras.",
+                image: "justin.html",
+                champion: false,
+                height: "1.80 m",
+                weight: "70 kg",
+                winsByKO: 20,
+                winsBySub: 1
+            }
+        ];
+
+        // Renderizar tarjetas
+        function renderizarPeleadores() {
+            const grid = document.getElementById('fightersGrid');
+            const totalSpan = document.getElementById('totalFighters');
+            
+            if (!grid) {
+                console.error("No se encontró el elemento fightersGrid");
+                return;
+            }
+            
+            if (totalSpan) totalSpan.textContent = fightersData.length;
+            
+            grid.innerHTML = '';
+            
+            fightersData.forEach(fighter => {
+                const card = document.createElement('div');
+                card.className = `fighter-card ${fighter.champion ? 'champion-card' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="fighter-img-container">
+                        <img class="fighter-img" src="${fighter.image}" alt="${fighter.name}">
+                        ${fighter.champion ? '<div class="champion-badge-corner"><i class="fas fa-crown"></i> CAMPEÓN</div>' : ''}
+                        <div class="fighter-overlay">
+                            <span class="fighter-record">${fighter.record}</span>
+                        </div>
+                    </div>
+                    <div class="fighter-info">
+                        <div class="fighter-name">${fighter.name} ${fighter.champion ? '<i class="fas fa-trophy" style="color:#facc15;"></i>' : ''}</div>
+                        <div class="fighter-nick">"${fighter.nickname}"</div>
+                        <div class="fighter-style"><i class="fas fa-fist-raised"></i> ${fighter.style}</div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => mostrarDetalle(fighter.id));
+                grid.appendChild(card);
+            });
+            
+            console.log("✅ Peleadores renderizados:", fightersData.length);
+        }
+
+        // Mostrar detalle
+        function mostrarDetalle(id) {
+            const fighter = fightersData.find(f => f.id === id);
+            const panel = document.getElementById('fighterDetailPanel');
+            
+            if (!fighter || !panel) return;
+            
+            panel.innerHTML = `
+                <div class="detail-inner">
+                    <div class="detail-avatar">
+                        <img src="${fighter.image}" alt="${fighter.name}">
+                    </div>
+                    <div class="detail-info">
+                        <div class="detail-name">${fighter.name} ${fighter.champion ? '<i class="fas fa-crown" style="color:#facc15;"></i>' : ''}</div>
+                        <div class="detail-nick">"${fighter.nickname}"</div>
+                        <div class="detail-stats">
+                            <div class="stat-box"><div class="stat-number">${fighter.record}</div><div class="stat-label">RÉCORD</div></div>
+                            <div class="stat-box"><div class="stat-number">${fighter.winsByKO}</div><div class="stat-label">KO's</div></div>
+                            <div class="stat-box"><div class="stat-number">${fighter.winsBySub}</div><div class="stat-label">SUMISIONES</div></div>
+                            <div class="stat-box"><div class="stat-number">${fighter.height}</div><div class="stat-label">ALTURA</div></div>
+                            <div class="stat-box"><div class="stat-number">${fighter.weight}</div><div class="stat-label">PESO</div></div>
+                        </div>
+                        <div class="fighter-style"><i class="fas fa-tachometer-alt"></i> ESTILO: ${fighter.style}</div>
+                        <div class="detail-bio"><strong>HISTORIAL:</strong><br>${fighter.bio}</div>
+                        ${fighter.champion ? '<p style="margin-top:15px; color:#facc15;"><i class="fas fa-trophy"></i> CAMPEÓN DEFENSOR DEL CINTURÓN</p>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Cargar nombre del usuario
+        function cargarUsuario() {
+            const usuario = sessionStorage.getItem('mma_username');
+            const nombreSpan = document.getElementById('nombreGuerreroNav');
+            if (usuario && nombreSpan) {
+                nombreSpan.innerText = usuario;
+            }
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("🚀 Iniciando página de peleadores...");
+            renderizarPeleadores();
+            cargarUsuario();
+        });
+    </script>
+</body>
+</html>

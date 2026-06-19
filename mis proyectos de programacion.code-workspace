@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../webs"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "mis proyectos de programacion"
+	}
+}

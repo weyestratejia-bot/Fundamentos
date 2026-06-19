@@ -1,0 +1,100 @@
+/* CONTENEDOR DE REGISTRO/LOGIN */
+.registro-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 80px 20px;
+    background-color: #050505; /* Negro total */
+    background-image: 
+        linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+        url('https://www.transparenttextures.com/patterns/dark-leather.png'); /* Textura de cuero/guante */
+}
+
+.registro-box {
+    background: #111111; /* Gris casi negro */
+    padding: 50px;
+    border-top: 4px solid #660000; /* Rojo sangre oscuro arriba */
+    border-bottom: 4px solid #8b0000; /* Rojo sangre brillante abajo */
+    border-radius: 2px; /* Bordes rectos para verse más rudo */
+    box-shadow: 0 0 30px rgba(139, 0, 0, 0.4); /* Resplandor rojo sutil */
+    width: 100%;
+    max-width: 450px;
+    color: #e0e0e0;
+    text-align: center;
+}
+
+.registro-box h2 {
+    color: #ff0000; /* Rojo vibrante */
+    font-size: 2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 0px #440000;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+}
+
+/* INPUTS */
+.input-group label {
+    display: block;
+    text-align: left;
+    color: #8b0000; /* Rojo sangre */
+    font-weight: bold;
+    font-size: 0.75rem;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.input-group input, .input-group select {
+    width: 100%;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    padding: 15px;
+    color: white;
+    margin-bottom: 20px;
+    font-size: 1rem;
+    border-radius: 0; /* Sin redondeado */
+    transition: all 0.3s ease;
+}
+
+.input-group input:focus {
+    border-color: #ff0000;
+    background: #222;
+    outline: none;
+    box-shadow: inset 0 0 10px rgba(255, 0, 0, 0.2);
+}
+
+/* BOTÓN SANGRIENTO */
+.btn-registrar {
+    width: 100%;
+    padding: 18px;
+    background: #8b0000; /* Color sangre */
+    color: white;
+    border: none;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+
+.btn-registrar:hover {
+    background: #ff0000;
+    color: white;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+    transform: translateY(-2px);
+}
+
+/* MENSAJE DE ÉXITO */
+#status-registro {
+    margin-top: 20px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9rem;
+}

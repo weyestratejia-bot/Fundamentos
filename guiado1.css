@@ -1,0 +1,123 @@
+/* 1. RESET Y CONFIGURACIÓN GLOBAL */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+* {
+    /* MODELO DE CAJA: Forzamos a que el padding no aumente el tamaño total */
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    /* TIPOGRAFÍA: Fuente externa de Google Fonts */
+    font-family: 'Roboto', sans-serif;
+    line-height: 1.6;
+    background-color: #f4f4f4;
+}
+
+/* 2. ENCABEZADO (Box Model y Tipografía) */
+.main-header {
+    background-color: #e67e22; /* Naranja de la imagen */
+    color: white;
+    padding: 10px 50px; /* PADDING: Espacio interno superior/inferior y lados */
+    border: 5px solid rgb(19, 30, 227);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 700; /* Negrita para resaltar */
+    letter-spacing: 2px;
+}
+
+.main-nav ul {
+    display: flex;
+    list-style: none;
+    
+}
+
+.main-nav li {
+    margin-left: 20px; /* MARGIN: Espacio externo entre enlaces */
+}
+
+.main-nav a {
+
+    background-color: rgba(145, 145, 145, 0.422);
+     
+    color: white;
+    text-decoration: none;
+    font-weight: 400;
+}
+
+/* 3. ESTRUCTURA CENTRAL (Breve introducción a Flexbox) */
+.container {
+    display: flex;
+    max-width: 1200px;
+    margin: 20px auto; /* Centra el contenido en la pantalla */
+    gap: 20px;
+    padding: 0 20px;
+}
+
+.sidebar {
+    background-color: #8e44ad; /* Morado aside */
+    color: white;
+    width: 25%;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    width: 75%;
+}
+
+.main-topic {
+    background-color: #27ae60; /* Verde contenido */
+    color: white;
+    padding: 40px;
+    text-align: center;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+.buton{
+    display: flex;
+        justify-content: center;
+        align-items: center;
+        
+  padding: 15px 30px ;
+  background-color: #a617b9;
+  color: rgb(28, 158, 30);
+  text-decoration: none;
+  border-radius: 5px;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+
+}
+.boton:hover{
+    background-color: rgb(22, 210, 37);
+    transform: scale(1.05);
+}
+
+/* 4. PIE DE PÁGINA */
+.main-footer {
+    display: flex;
+    flex-direction: column;
+    margin-top: 40px;
+}
+
+.footer-top {
+    background-color: #34495e; /* Gris oscuro */
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.footer-bottom {
+    background-color: #f1c40f; /* Amarillo footer */
+    padding: 20px;
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.9rem;
+}

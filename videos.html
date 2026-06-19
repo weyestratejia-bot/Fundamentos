@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MMA ARENA | Highlights & Fight Videos</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ================================================
+           VARIABLES & RESET
+        ================================================ */
+        :root {
+            --rojo:      #ef4444;
+            --rojo-dark: #dc2626;
+            --bg:        #0a0a0a;
+            --bg2:       #111111;
+            --bg3:       #161616;
+            --border:    #1f1f1f;
+            --border2:   #2a2a2a;
+            --text:      #ffffff;
+            --muted:     #6b7280;
+            --muted2:    #9ca3af;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ================================================
+           HERO
+        ================================================ */
+        .videos-hero {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 50%, #0a0a0a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 60px 24px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .videos-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(239,68,68,0.08), transparent);
+            pointer-events: none;
+        }
+        .videos-hero h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 900;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--text);
+            position: relative;
+        }
+        .videos-hero h1 i { color: var(--rojo); margin-right: 12px; }
+        .videos-hero p {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        /* ================================================
+           FILTROS / CATEGORÍAS
+        ================================================ */
+        .filtros-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 20px 32px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border);
+            scrollbar-width: none;
+        }
+        .filtros-bar::-webkit-scrollbar { display: none; }
+
+        .filtro-btn {
+            flex-shrink: 0;
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border2);
+            background: transparent;
+            color: var(--muted2);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filtro-btn:hover { border-color: var(--rojo); color: var(--rojo); }
+        .filtro-btn.activo {
+            background: var(--rojo);
+            border-color: var(--rojo);
+            color: #fff;
+        }
+
+        /* ================================================
+           LAYOUT PRINCIPAL — estilo YouTube
+        ================================================ */
+        .videos-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 0;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        @media (max-width: 960px) {
+            .videos-layout { grid-template-columns: 1fr; }
+            .sidebar-videos { display: none; }
+        }
+
+        /* ── Columna izquierda: reproductor ── */
+        .main-player-col { padding-right: 28px; }
+
+        .player-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .player-wrap video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* Badge "EN VIVO" pulsante */
+        .live-badge {
+            display: none;
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: var(--rojo);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            animation: pulso 1.5s infinite;
+        }
+        @keyframes pulso {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.5; }
+        }
+
+        /* Info debajo del player */
+        .player-info { margin-top: 18px; }
+
+        .player-titulo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            line-height: 1.3;
+        }
+
+        .player-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .player-meta span {
+            font-size: 0.78rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .player-meta i { color: var(--rojo); font-size: 0.7rem; }
+
+        /* Barra de acciones */
+        .player-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border2);
+            background: var(--bg2);
+            color: var(--muted2);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover { border-color: var(--rojo); color: var(--text); }
+        .action-btn.liked  { background: rgba(239,68,68,0.15); border-color: var(--rojo); color: var(--rojo); }
+        .action-btn.saved  { background: rgba(245,158,11,0.15); border-color: #f59e0b; color: #f59e0b; }
+
+        /* Descripción */
+        .player-desc {
+            margin-top: 18px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-size: 0.85rem;
+            color: var(--muted2);
+            line-height: 1.7;
+        }
+        .player-desc strong { color: var(--rojo); font-family: 'Montserrat', sans-serif; font-size: 0.7rem; letter-spacing: 2px; }
+
+        /* ================================================
+           SIDEBAR — lista de videos
+        ================================================ */
+        .sidebar-videos {
+            border-left: 1px solid var(--border);
+            padding-left: 24px;
+            max-height: 85vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border2) transparent;
+        }
+        .sidebar-videos::-webkit-scrollbar { width: 4px; }
+        .sidebar-videos::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-videos::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+        .sidebar-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-card {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+            border-radius: 8px;
+            padding: 10px 8px;
+        }
+        .sidebar-card:hover { background: var(--bg3); }
+        .sidebar-card.activo { background: rgba(239,68,68,0.08); border-left: 2px solid var(--rojo); }
+
+        .sidebar-thumb {
+            position: relative;
+            width: 120px;
+            min-width: 120px;
+            aspect-ratio: 16/9;
+            border-radius: 6px;
+            overflow: hidden;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+        }
+        .sidebar-thumb img,
+        .sidebar-thumb video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .sidebar-thumb .mini-play {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.4);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .sidebar-card:hover .mini-play { opacity: 1; }
+        .sidebar-thumb .mini-play i { color: #fff; font-size: 1.4rem; }
+
+        .sidebar-duracion {
+            position: absolute;
+            bottom: 4px;
+            right: 5px;
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 3px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-info { flex: 1; min-width: 0; }
+        .sidebar-info h4 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .sidebar-info p {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sidebar-info p i { color: var(--rojo); font-size: 0.6rem; }
+
+        /* ================================================
+           GRID DE VIDEOS (debajo del layout)
+        ================================================ */
+        .seccion-grid {
+            max-width: 1400px;
+            margin: 40px auto 0;
+            padding: 0 24px 60px;
+        }
+
+        .seccion-titulo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 900;
+            color: var(--text);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .seccion-titulo i { color: var(--rojo); }
+        .seccion-titulo::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+            margin-left: 12px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Card de video */
+        .video-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+        .video-card:hover {
+            border-color: var(--rojo);
+            transform: translateY(-3px);
+        }
+        .video-card.reproduciendo {
+            border-color: var(--rojo);
+            box-shadow: 0 0 0 2px rgba(239,68,68,0.3);
+        }
+
+        .card-thumb {
+            position: relative;
+            aspect-ratio: 16/9;
+            background: #000;
+            overflow: hidden;
+        }
+        .card-thumb img,
+        .card-thumb video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+        .video-card:hover .card-thumb img,
+        .video-card:hover .card-thumb video { transform: scale(1.05); }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .video-card:hover .card-overlay,
+        .video-card.reproduciendo .card-overlay { opacity: 1; }
+        .card-overlay i { font-size: 3rem; color: #fff; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.8)); }
+
+        .card-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 4px;
+        }
+        .badge-ko     { background: var(--rojo);  color: #fff; }
+        .badge-sub    { background: #7c3aed;       color: #fff; }
+        .badge-pelea  { background: #d97706;       color: #fff; }
+        .badge-top    { background: #0891b2;       color: #fff; }
+
+        .card-duracion {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.85);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+
+        .card-info { padding: 14px 16px 16px; }
+        .card-info h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+        .card-meta {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .card-meta span {
+            font-size: 0.68rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .card-meta i { color: var(--rojo); font-size: 0.6rem; }
+        .card-desc {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: var(--muted2);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ================================================
+           SECCIÓN VER MÁS TARDE
+        ================================================ */
+        .watch-later-section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+            display: none;
+        }
+        .later-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .later-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+        .later-item:hover { border-color: var(--rojo); }
+        .later-item i.icono { color: var(--rojo); font-size: 1.2rem; }
+        .later-item-info { flex: 1; min-width: 0; }
+        .later-item-info h4 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text);
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .later-item-info p { font-size: 0.65rem; color: var(--muted); margin-top: 3px; }
+        .later-remove {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 4px;
+            border-radius: 4px;
+            transition: color 0.2s ease;
+        }
+        .later-remove:hover { color: var(--rojo); }
+
+        /* ================================================
+           TOAST NOTIFICATION
+        ================================================ */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-left: 3px solid var(--rojo);
+            color: var(--text);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            transform: translateY(80px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { color: var(--rojo); }
+
+        /* ================================================
+           FOOTER
+        ================================================ */
+        .premium-footer {
+            background: var(--bg2);
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+        }
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-copy, .footer-motto { font-size: 0.75rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+        .footer-social { display: flex; gap: 16px; }
+        .footer-social i { color: var(--muted); font-size: 1rem; cursor: pointer; transition: color 0.2s ease; }
+        .footer-social i:hover { color: var(--rojo); }
+
+        /* ================================================
+           TOPBAR: BÚSQUEDA + ALEATORIO
+        ================================================ */
+        .topbar-controles {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 32px 0;
+            max-width: 100%;
+            flex-wrap: wrap;
+        }
+        .search-wrap {
+            flex: 1;
+            min-width: 200px;
+            max-width: 420px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 0 14px;
+            transition: border-color 0.2s ease;
+        }
+        .search-wrap:focus-within { border-color: var(--rojo); }
+        .search-wrap > i { color: var(--muted); font-size: 0.8rem; }
+        .search-wrap input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            padding: 10px 0;
+        }
+        .search-wrap input::placeholder { color: var(--muted); }
+        .search-clear {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.75rem;
+            transition: color 0.2s ease;
+        }
+        .search-clear:hover { color: var(--rojo); }
+        .random-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            color: var(--muted2);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .random-btn:hover { border-color: var(--rojo); color: var(--rojo); }
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .no-results i { font-size: 2.5rem; color: var(--border2); display: block; margin-bottom: 16px; }
+
+        /* ================================================
+           BARRA DE PROGRESO DEL VIDEO
+        ================================================ */
+        .progress-bar-wrap {
+            width: 100%;
+            height: 3px;
+            background: var(--border2);
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--rojo);
+            width: 0%;
+            transition: width 0.3s linear;
+            border-radius: inherit;
+        }
+
+        /* ================================================
+           AUTOPLAY TOGGLE
+        ================================================ */
+        .autoplay-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        .toggle-switch {
+            width: 34px;
+            height: 18px;
+            background: var(--border2);
+            border-radius: 9px;
+            position: relative;
+            transition: background 0.25s ease;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 12px;
+            height: 12px;
+            background: var(--muted);
+            border-radius: 50%;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+        .toggle-switch.on { background: rgba(239,68,68,0.3); border: 1px solid var(--rojo); }
+        .toggle-switch.on::after { transform: translateX(16px); background: var(--rojo); }
+
+        /* ================================================
+           CONTADOR DE VISTAS EN TIEMPO REAL
+        ================================================ */
+        .vista-contador {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+        .vistas-num { color: var(--rojo); font-weight: 700; font-family: 'Montserrat', sans-serif; }
+
+        /* ================================================
+           PRÓXIMO VIDEO — banner autoplay
+        ================================================ */
+        .proximo-banner {
+            display: none;
+            position: absolute;
+            bottom: 60px;
+            right: 16px;
+            background: rgba(10,10,10,0.95);
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            padding: 12px 14px;
+            width: 220px;
+            z-index: 10;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .proximo-banner.visible { display: block; }
+        .proximo-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.58rem;
+            color: var(--muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .proximo-titulo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text);
+            text-transform: uppercase;
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+        .proximo-cuenta {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .proximo-cuenta span { color: var(--rojo); font-weight: 700; }
+        .proximo-btns { display: flex; gap: 8px; }
+        .proximo-btns button {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border2);
+            background: var(--bg3);
+            color: var(--muted2);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .proximo-btns button.play-now { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+        .proximo-btns button:hover { filter: brightness(1.2); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navegación premium -->
+    <nav class="premium-nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-dragon"></i>
+                <span>ARENA</span>
+            </div>
+            <div class="nav-links">
+                <a href="examen2.0.html"><i class="fas fa-home"></i> INICIO</a>
+                <a href="peleadores.html"><i class="fas fa-users"></i> PELEADORES</a>
+                <a href="ranking.html"><i class="fas fa-chart-line"></i> RANKING</a>
+                <a href="videos.html" class="active"><i class="fas fa-video"></i> VIDEOS</a>
+                <a href="eventos.html"><i class="fas fa-ticket-alt"></i> EVENTOS</a>
+            </div>
+            <div class="nav-user">
+                <i class="fas fa-crown"></i>
+                <span id="nombreGuerreroNav">Guerrero</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="videos-hero">
+        <h1><i class="fas fa-play-circle"></i> FIGHT HIGHLIGHTS</h1>
+        <p>Lo mejor del octágono. Knockouts, sumisiones y peleas que hicieron historia.</p>
+    </div>
+
+    <!-- Topbar: búsqueda + aleatorio -->
+    <div class="topbar-controles">
+        <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar video..." oninput="buscarVideos(this.value)">
+            <button class="search-clear" id="searchClear" onclick="limpiarBusqueda()" style="display:none;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <button class="random-btn" onclick="reproducirAleatorio()">
+            <i class="fas fa-random"></i> Aleatorio
+        </button>
+    </div>
+
+    <!-- Filtros de categoría -->
+    <div class="filtros-bar">
+        <button class="filtro-btn activo" onclick="filtrarVideos('todos', this)">Todos</button>
+        <button class="filtro-btn" onclick="filtrarVideos('ko', this)">🥊 KO del año</button>
+        <button class="filtro-btn" onclick="filtrarVideos('sumision', this)">🕷️ Sumisiones</button>
+        <button class="filtro-btn" onclick="filtrarVideos('pelea', this)">⚔️ Peleas completas</button>
+        <button class="filtro-btn" onclick="filtrarVideos('top', this)">⭐ Top momentos</button>
+    </div>
+
+    <!-- Layout principal: player + sidebar -->
+    <div class="videos-layout">
+
+        <!-- Columna izquierda: reproductor -->
+        <div class="main-player-col">
+            <div class="player-wrap">
+                <video id="mainVideo" controls
+                    poster="https://placehold.co/800x450/1a1a1a/ef4444?text=MMA+ARENA">
+                    <source id="mainSource" src="cimio.mp4" type="video/mp4">
+                    Tu navegador no soporta video HTML5.
+                </video>
+                <div class="live-badge" id="liveBadge">● EN VIVO</div>
+                <!-- Próximo video banner -->
+                <div class="proximo-banner" id="proximoBanner">
+                    <div class="proximo-label"><i class="fas fa-forward"></i> A continuación</div>
+                    <div class="proximo-titulo" id="proximoTitulo">—</div>
+                    <div class="proximo-cuenta">Reproduciendo en <span id="cuentaAtras">5</span>s</div>
+                    <div class="proximo-btns">
+                        <button onclick="cancelarAutoplay()">Cancelar</button>
+                        <button class="play-now" onclick="reproducirProximo()">Reproducir</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Barra de progreso -->
+            <div class="progress-bar-wrap" onclick="saltarPosicion(event)">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+
+            <div class="player-info">
+                <div class="player-titulo" id="playerTitulo">
+                    PELEA SALÓN DE LA FAMA | Michael Chandler vs Justin Gaethje
+                </div>
+                <div class="player-meta">
+                    <span><i class="fas fa-eye"></i> <span id="playerVistas">4.7M vistas</span></span>
+                    <span><i class="fas fa-calendar-alt"></i> <span id="playerFecha">Marzo 2026</span></span>
+                    <span><i class="fas fa-clock"></i> <span id="playerDuracion">25:00</span></span>
+                </div>
+                <div class="player-actions">
+                    <button class="action-btn" id="btnLike" onclick="toggleLike()">
+                        <i class="fas fa-thumbs-up"></i> <span id="likeText">Me gusta</span>
+                    </button>
+                    <button class="action-btn" id="btnLater" onclick="guardarMasTarde()">
+                        <i class="fas fa-clock"></i> <span id="laterText">Ver más tarde</span>
+                    </button>
+                    <button class="action-btn" onclick="compartirVideo()">
+                        <i class="fas fa-share"></i> Compartir
+                    </button>
+                    <label class="autoplay-toggle" title="Reproducción automática">
+                        <button class="toggle-switch on" id="autoplayToggle" onclick="toggleAutoplay()"></button>
+                        Autoplay
+                    </label>
+                </div>
+                <div class="player-desc">
+                    <strong><i class="fas fa-fire"></i> DESCRIPCIÓN</strong><br>
+                    <span id="playerDesc">Pelea completa del evento principal UFC 330. Dos guerreros, una jaula, un campeón. El combate que definió una generación.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: lista "A continuación" -->
+        <div class="sidebar-videos">
+            <div class="sidebar-label"><i class="fas fa-list"></i> A continuación</div>
+            <div id="sidebarLista"></div>
+        </div>
+    </div>
+
+    <!-- Grid de videos / MOMENTOS ÉPICOS -->
+    <div class="seccion-grid">
+        <h2 class="seccion-titulo"><i class="fas fa-star-of-life"></i> Momentos épicos</h2>
+        <div class="video-grid" id="videoGrid"></div>
+    </div>
+
+    <!-- Ver más tarde -->
+    <div class="watch-later-section" id="watchLaterSection">
+        <div class="seccion-grid" style="padding:0; margin:0;">
+            <h2 class="seccion-titulo"><i class="fas fa-clock"></i> Ver más tarde</h2>
+        </div>
+        <div class="later-grid" id="laterGrid"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMsg">Guardado</span>
+    </div>
+
+    <footer class="premium-footer">
+        <div class="footer-content">
+            <div class="footer-copy"><i class="fas fa-copyright"></i> MMA 2026 — Luis Fernando Solis Garcia</div>
+            <div class="footer-social">
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+            <div class="footer-motto">SANGRE, RESPETO Y GLORIA</div>
+        </div>
+    </footer>
+
+    <script src="motor.js"></script>
+
+    <script>
+    // ============================================================
+    //  BASE DE DATOS DE VIDEOS
+    //  Agrega o edita aquí para añadir más videos
+    // ============================================================
+    var VIDEOS = [
+        {
+            id: 1,
+            titulo: 'UFC white house | Ilia vs Justin',
+            src: 'vspelea.html',
+            poster: 'https://placehold.co/800x450/1a1a1a/ef4444?text=Chandler+vs+Gaethje',
+            categoria: 'pelea',
+            badge: 'pelea',
+            badgeTexto: 'PELEA',
+            vistas: '4.7M',
+            fecha: 'Marzo 2026',
+            duracion: '25:00',
+            desc: 'Pelea completa del evento principal UFC 330. Dos guerreros, una jaula, un campeón.'
+        },
+        {
+            id: 2,
+            titulo: 'KO DEL AÑO | Lerone Murphy — Power Shot',
+            src: 'lerone.mp4',
+            poster: '',
+            categoria: 'ko',
+            badge: 'ko',
+            badgeTexto: 'KO',
+            vistas: '2.3M',
+            fecha: 'Marzo 2026',
+            duracion: '4:32',
+            desc: 'El nocaut más brutal de la temporada. Un derechazo que resonó en todo el octágono.'
+        },
+        {
+            id: 3,
+            titulo: 'SUMISIÓN MAESTRA | DARCE CHOKE PERFECTA',
+            src: 'sumicion.mp4',
+            poster: 'https://placehold.co/400x220/1a0a2a/7c3aed?text=SUMISION+MAESTRA',
+            categoria: 'sumision',
+            badge: 'sub',
+            badgeTexto: 'SUB',
+            vistas: '1.8M',
+            fecha: 'Febrero 2026',
+            duracion: '6:15',
+            desc: 'Una de las mejores sumisiones del año. Técnica, precisión y talento puro en el suelo.'
+        },
+        {
+            id: 4,
+            titulo: 'Mauricio Rufyy | patada voladora que hizo historia',
+            src: 'patada.mp4',
+            poster: 'https://placehold.co/400x220/1a1200/d97706?text=PELEA+LEGENDARIA',
+            categoria: 'pelea',
+            badge: 'pelea',
+            badgeTexto: 'PELEA',
+            vistas: '3.1M',
+            fecha: 'Enero 2026',
+            duracion: '25:00',
+            desc: 'El combate que definió una era. Dos leyendas dándolo todo por el título.'
+        },
+        {
+    id: 5,
+    titulo: 'Brutal ok | ultimos 10 segundos',
+    src: 'maxh.html',
+    categoria: 'top',
+    badge: 'top',
+    badgeTexto: 'TOP',
+    vistas: '5.9M',
+    fecha: 'Diciembre 2025',
+    duracion: '12:40',
+    desc: 'Los diez knockouts más impresionantes de toda la temporada 2025 reunidos en un solo video.'
+},
+    
+        {
+            id: 6,
+            titulo: 'EL Chino | poder bruto, ok espectacular',
+            src: 'chinov.html',
+            poster: 'https://placehold.co/400x220/1a0a0a/ef4444?text=KO+power',
+            categoria: 'ko',
+            badge: 'ko',
+            badgeTexto: 'KO',
+            vistas: '6.2M',
+            fecha: 'Febrero 2026',
+            duracion: '0:38',
+            desc: 'El KO más rápido del año. Ocho segundos que nadie olvidará jamás.'
+        }
+    ];
+
+    // ============================================================
+    //  ESTADO GLOBAL
+    // ============================================================
+    var videoActualId  = 1;
+    var likeActivo     = false;
+    var likedVideos    = {};
+    var watchLater     = [];
+
+    // ============================================================
+    //  RENDERIZAR GRID PRINCIPAL
+    // ============================================================
+    function renderGrid(lista) {
+        var grid = document.getElementById('videoGrid');
+        grid.innerHTML = '';
+        lista.forEach(function(v) {
+            var isActivo = v.id === videoActualId ? 'reproduciendo' : '';
+            var thumbHTML = v.src && v.src.endsWith('.mp4') && !v.poster
+                ? '<video src="' + v.src + '" muted preload="metadata"></video>'
+                : '<img src="' + (v.poster || 'https://placehold.co/400x220/111/ef4444?text=MMA') + '" alt="' + v.titulo + '">';
+
+            grid.innerHTML += '<div class="video-card ' + isActivo + '" id="card-' + v.id + '" onclick="cargarVideo(' + v.id + ')">' +
+                '<div class="card-thumb">' +
+                    thumbHTML +
+                    '<div class="card-overlay"><i class="fas fa-play"></i></div>' +
+                    '<span class="card-badge badge-' + v.badge + '">' + v.badgeTexto + '</span>' +
+                    '<span class="card-duracion">' + v.duracion + '</span>' +
+                '</div>' +
+                '<div class="card-info">' +
+                    '<h3>' + v.titulo + '</h3>' +
+                    '<div class="card-meta">' +
+                        '<span><i class="fas fa-eye"></i> ' + v.vistas + '</span>' +
+                        '<span><i class="fas fa-calendar"></i> ' + v.fecha + '</span>' +
+                    '</div>' +
+                    '<p class="card-desc">' + v.desc + '</p>' +
+                '</div>' +
+            '</div>';
+        });
+    }
+
+    // ============================================================
+    //  RENDERIZAR SIDEBAR
+    // ============================================================
+    function renderSidebar() {
+        var lista = document.getElementById('sidebarLista');
+        lista.innerHTML = '';
+        VIDEOS.forEach(function(v) {
+            var isActivo = v.id === videoActualId ? 'activo' : '';
+            var thumbHTML = v.poster
+                ? '<img src="' + v.poster + '" alt="">'
+                : '<video src="' + v.src + '" muted preload="metadata"></video>';
+
+            lista.innerHTML += '<div class="sidebar-card ' + isActivo + '" onclick="cargarVideo(' + v.id + ')">' +
+                '<div class="sidebar-thumb">' +
+                    thumbHTML +
+                    '<div class="mini-play"><i class="fas fa-play"></i></div>' +
+                    '<span class="sidebar-duracion">' + v.duracion + '</span>' +
+                '</div>' +
+                '<div class="sidebar-info">' +
+                    '<h4>' + v.titulo + '</h4>' +
+                    '<p><i class="fas fa-eye"></i> ' + v.vistas + ' &nbsp;·&nbsp; ' + v.fecha + '</p>' +
+                '</div>' +
+            '</div>';
+        });
+    }
+
+    // ============================================================
+    //  CARGAR VIDEO EN EL PLAYER PRINCIPAL
+    // ============================================================
+    function cargarVideo(id) {
+        var v = VIDEOS.find(function(x) { return x.id === id; });
+        if (!v) return;
+
+        videoActualId = id;
+        likeActivo    = !!likedVideos[id];
+
+        // Actualizar reproductor
+        var mainVideo  = document.getElementById('mainVideo');
+        var mainSource = document.getElementById('mainSource');
+        mainSource.src = v.src;
+        mainVideo.poster = v.poster || '';
+        mainVideo.load();
+        mainVideo.play();
+
+        // Actualizar info
+        document.getElementById('playerTitulo').textContent  = v.titulo;
+        document.getElementById('playerVistas').textContent  = v.vistas + ' vistas';
+        document.getElementById('playerFecha').textContent   = v.fecha;
+        document.getElementById('playerDuracion').textContent = v.duracion;
+        document.getElementById('playerDesc').textContent    = v.desc;
+
+        // Actualizar botón like
+        var btnLike = document.getElementById('btnLike');
+        if (likeActivo) {
+            btnLike.classList.add('liked');
+            document.getElementById('likeText').textContent = 'Te gustó';
+        } else {
+            btnLike.classList.remove('liked');
+            document.getElementById('likeText').textContent = 'Me gusta';
+        }
+
+        // Actualizar botón "ver más tarde"
+        var yaGuardado = watchLater.some(function(x) { return x.id === id; });
+        var btnLater = document.getElementById('btnLater');
+        if (yaGuardado) {
+            btnLater.classList.add('saved');
+            document.getElementById('laterText').textContent = 'Guardado ✓';
+        } else {
+            btnLater.classList.remove('saved');
+            document.getElementById('laterText').textContent = 'Ver más tarde';
+        }
+
+        // Scroll al top del player
+        document.querySelector('.videos-layout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // Re-renderizar para marcar card activa
+        renderGrid(VIDEOS);
+        renderSidebar();
+    }
+
+    // ============================================================
+    //  LIKE
+    // ============================================================
+    function toggleLike() {
+        likeActivo = !likeActivo;
+        likedVideos[videoActualId] = likeActivo;
+
+        var btn  = document.getElementById('btnLike');
+        var txt  = document.getElementById('likeText');
+        if (likeActivo) {
+            btn.classList.add('liked');
+            txt.textContent = 'Te gustó';
+            mostrarToast('❤️ ¡Video que te gustó guardado!');
+        } else {
+            btn.classList.remove('liked');
+            txt.textContent = 'Me gusta';
+        }
+    }
+
+    // ============================================================
+    //  GUARDAR PARA VER MÁS TARDE
+    // ============================================================
+    function guardarMasTarde() {
+        var v = VIDEOS.find(function(x) { return x.id === videoActualId; });
+        if (!v) return;
+
+        var yaGuardado = watchLater.some(function(x) { return x.id === v.id; });
+        var btn = document.getElementById('btnLater');
+        var txt = document.getElementById('laterText');
+
+        if (yaGuardado) {
+            watchLater = watchLater.filter(function(x) { return x.id !== v.id; });
+            btn.classList.remove('saved');
+            txt.textContent = 'Ver más tarde';
+            mostrarToast('🗑️ Eliminado de Ver más tarde');
+        } else {
+            watchLater.push(v);
+            btn.classList.add('saved');
+            txt.textContent = 'Guardado ✓';
+            mostrarToast('🕐 Agregado a Ver más tarde');
+        }
+
+        renderWatchLater();
+    }
+
+    // ============================================================
+    //  RENDER VER MÁS TARDE
+    // ============================================================
+    function renderWatchLater() {
+        var section = document.getElementById('watchLaterSection');
+        var grid    = document.getElementById('laterGrid');
+
+        if (watchLater.length === 0) {
+            section.style.display = 'none';
+            return;
+        }
+
+        section.style.display = 'block';
+        grid.innerHTML = '';
+        watchLater.forEach(function(v) {
+            grid.innerHTML += '<div class="later-item" onclick="cargarVideo(' + v.id + ')">' +
+                '<i class="fas fa-play-circle icono"></i>' +
+                '<div class="later-item-info">' +
+                    '<h4>' + v.titulo + '</h4>' +
+                    '<p>' + v.vistas + ' · ' + v.duracion + '</p>' +
+                '</div>' +
+                '<button class="later-remove" onclick="event.stopPropagation(); quitarMasTarde(' + v.id + ')" title="Quitar">' +
+                    '<i class="fas fa-times"></i>' +
+                '</button>' +
+            '</div>';
+        });
+    }
+
+    function quitarMasTarde(id) {
+        watchLater = watchLater.filter(function(x) { return x.id !== id; });
+        if (videoActualId === id) {
+            document.getElementById('btnLater').classList.remove('saved');
+            document.getElementById('laterText').textContent = 'Ver más tarde';
+        }
+        renderWatchLater();
+        mostrarToast('🗑️ Eliminado de Ver más tarde');
+    }
+
+    // ============================================================
+    //  COMPARTIR
+    // ============================================================
+    function compartirVideo() {
+        var v = VIDEOS.find(function(x) { return x.id === videoActualId; });
+        var texto = 'MMA ARENA — ' + (v ? v.titulo : 'Video');
+        if (navigator.share) {
+            navigator.share({ title: texto, url: window.location.href });
+        } else {
+            navigator.clipboard.writeText(window.location.href).then(function() {
+                mostrarToast('🔗 Enlace copiado al portapapeles');
+            });
+        }
+    }
+
+    // ============================================================
+    //  FILTROS POR CATEGORÍA
+    // ============================================================
+    function filtrarVideos(categoria, btn) {
+        // Actualizar botón activo
+        document.querySelectorAll('.filtro-btn').forEach(function(b) { b.classList.remove('activo'); });
+        btn.classList.add('activo');
+
+        var filtrados = categoria === 'todos'
+            ? VIDEOS
+            : VIDEOS.filter(function(v) { return v.categoria === categoria; });
+
+        renderGrid(filtrados);
+    }
+
+    // ============================================================
+    //  TOAST
+    // ============================================================
+    function mostrarToast(msg) {
+        var toast = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2800);
+    }
+
+
+    // ============================================================
+    //  BÚSQUEDA
+    // ============================================================
+    function buscarVideos(query) {
+        var clearBtn = document.getElementById('searchClear');
+        clearBtn.style.display = query.length > 0 ? 'block' : 'none';
+
+        var q = query.toLowerCase().trim();
+        var filtrados = q === ''
+            ? VIDEOS
+            : VIDEOS.filter(function(v) {
+                return v.titulo.toLowerCase().includes(q) ||
+                       v.desc.toLowerCase().includes(q) ||
+                       v.categoria.toLowerCase().includes(q);
+            });
+
+        var grid = document.getElementById('videoGrid');
+        if (filtrados.length === 0) {
+            grid.innerHTML = '<div class="no-results"><i class="fas fa-search"></i>Sin resultados para "' + query + '"</div>';
+        } else {
+            renderGrid(filtrados);
+        }
+
+        // Quitar filtro activo de categoría
+        document.querySelectorAll('.filtro-btn').forEach(function(b) { b.classList.remove('activo'); });
+        document.querySelector('.filtro-btn').classList.add('activo');
+    }
+
+    function limpiarBusqueda() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchClear').style.display = 'none';
+        renderGrid(VIDEOS);
+        document.querySelector('.filtro-btn').classList.add('activo');
+    }
+
+    // ============================================================
+    //  ALEATORIO
+    // ============================================================
+    function reproducirAleatorio() {
+        var otros = VIDEOS.filter(function(v) { return v.id !== videoActualId; });
+        if (otros.length === 0) return;
+        var rand = otros[Math.floor(Math.random() * otros.length)];
+        cargarVideo(rand.id);
+        mostrarToast('🎲 Video aleatorio: ' + rand.titulo.substring(0, 30) + '...');
+    }
+
+    // ============================================================
+    //  BARRA DE PROGRESO
+    // ============================================================
+    var mainVideo = document.getElementById('mainVideo');
+
+    mainVideo.addEventListener('timeupdate', function() {
+        if (!mainVideo.duration) return;
+        var pct = (mainVideo.currentTime / mainVideo.duration) * 100;
+        document.getElementById('progressFill').style.width = pct + '%';
+
+        // Mostrar banner de próximo video cuando queden 10 segundos
+        var restante = mainVideo.duration - mainVideo.currentTime;
+        if (restante <= 10 && restante > 0 && autoplayActivo) {
+            mostrarProximoBanner();
+        } else {
+            ocultarProximoBanner();
+        }
+    });
+
+    mainVideo.addEventListener('ended', function() {
+        document.getElementById('progressFill').style.width = '100%';
+        if (autoplayActivo) {
+            reproducirSiguiente();
+        }
+    });
+
+    function saltarPosicion(e) {
+        if (!mainVideo.duration) return;
+        var barra = e.currentTarget;
+        var rect  = barra.getBoundingClientRect();
+        var pct   = (e.clientX - rect.left) / rect.width;
+        mainVideo.currentTime = pct * mainVideo.duration;
+    }
+
+    // ============================================================
+    //  AUTOPLAY
+    // ============================================================
+    var autoplayActivo = true;
+    var autoplayCuentaInterval = null;
+
+    function toggleAutoplay() {
+        autoplayActivo = !autoplayActivo;
+        var btn = document.getElementById('autoplayToggle');
+        btn.classList.toggle('on', autoplayActivo);
+        mostrarToast(autoplayActivo ? '▶ Autoplay activado' : '⏸ Autoplay desactivado');
+        if (!autoplayActivo) ocultarProximoBanner();
+    }
+
+    function reproducirSiguiente() {
+        var idx     = VIDEOS.findIndex(function(v) { return v.id === videoActualId; });
+        var siguiente = VIDEOS[(idx + 1) % VIDEOS.length];
+        cargarVideo(siguiente.id);
+        ocultarProximoBanner();
+    }
+
+    function mostrarProximoBanner() {
+        var idx      = VIDEOS.findIndex(function(v) { return v.id === videoActualId; });
+        var siguiente = VIDEOS[(idx + 1) % VIDEOS.length];
+        var banner   = document.getElementById('proximoBanner');
+        if (banner.classList.contains('visible')) return; // ya visible
+
+        document.getElementById('proximoTitulo').textContent = siguiente.titulo;
+        banner.classList.add('visible');
+
+        var cuenta = 5;
+        document.getElementById('cuentaAtras').textContent = cuenta;
+        clearInterval(autoplayCuentaInterval);
+        autoplayCuentaInterval = setInterval(function() {
+            cuenta--;
+            var el = document.getElementById('cuentaAtras');
+            if (el) el.textContent = cuenta;
+            if (cuenta <= 0) {
+                clearInterval(autoplayCuentaInterval);
+            }
+        }, 1000);
+    }
+
+    function ocultarProximoBanner() {
+        clearInterval(autoplayCuentaInterval);
+        var banner = document.getElementById('proximoBanner');
+        if (banner) banner.classList.remove('visible');
+    }
+
+    function reproducirProximo() {
+        ocultarProximoBanner();
+        reproducirSiguiente();
+    }
+
+    function cancelarAutoplay() {
+        ocultarProximoBanner();
+        autoplayActivo = false;
+        var btn = document.getElementById('autoplayToggle');
+        if (btn) btn.classList.remove('on');
+    }
+
+    // ============================================================
+    //  CONTADOR DE VISTAS (simulado — sube al reproducir)
+    // ============================================================
+    var vistasContadores = {};
+    VIDEOS.forEach(function(v) {
+        var num = parseFloat(v.vistas.replace('M','')) * 1000000 +
+                  parseFloat(v.vistas.replace('K','')) * 1000;
+        vistasContadores[v.id] = isNaN(num) ? 1000000 : Math.floor(num);
+    });
+
+    mainVideo.addEventListener('play', function() {
+        if (!vistasContadores[videoActualId]) return;
+        vistasContadores[videoActualId] += Math.floor(Math.random() * 3) + 1;
+        var num = vistasContadores[videoActualId];
+        var display = num >= 1000000
+            ? (num / 1000000).toFixed(1) + 'M'
+            : (num / 1000).toFixed(0) + 'K';
+        var el = document.getElementById('playerVistas');
+        if (el) el.textContent = display + ' vistas';
+    });
+
+
+    // ============================================================
+    //  INIT
+    // ============================================================
+    renderGrid(VIDEOS);
+    renderSidebar();
+    </script>
+
+</body>
+</html>

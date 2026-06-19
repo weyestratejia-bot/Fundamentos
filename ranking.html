@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MMA ARENA | Ranking Oficial</title>
+<link rel="stylesheet" href="estilos.css">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --r:#ef4444;--rd:#b91c1c;--rdd:#7f1d1d;
+  --oro:#f59e0b;--oro2:#fde68a;
+  --bg:#050505;--bg2:#0c0c0c;--bg3:#111;
+  --ln:#1a1a1a;--ln2:#222;
+  --txt:#fff;--mut:#6b7280;--mut2:#9ca3af;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 100% 40% at 50% 0%,rgba(100,0,0,.18),transparent 60%),
+    repeating-linear-gradient(0deg,transparent,transparent 120px,rgba(239,68,68,.012) 120px,rgba(239,68,68,.012) 121px),
+    repeating-linear-gradient(90deg,transparent,transparent 120px,rgba(239,68,68,.012) 120px,rgba(239,68,68,.012) 121px);
+}
+
+/* ── KEYFRAMES ── */
+@keyframes goldShine{0%,100%{background-position:200% center}50%{background-position:-200% center}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 20px 2px rgba(239,68,68,.2)}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 28px 3px rgba(245,158,11,.28)}}
+@keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes goldPulse{
+  0%,100%{box-shadow:0 0 5px rgba(245,158,11,.2),0 20px 40px -12px #000;border-left-color:#f59e0b}
+  50%{box-shadow:0 0 32px rgba(245,158,11,.6),0 24px 45px -8px #000;border-left-color:#fde68a}
+}
+
+/* ══════════════════════════════════════
+   CARRUSEL — centrado y más compacto
+══════════════════════════════════════ */
+.carousel-outer{
+  background:#000;
+  border-bottom:2px solid rgba(245,158,11,.3);
+  padding:28px 24px 24px;
+  display:flex;
+  justify-content:center;
+}
+.carousel-wrap{
+  position:relative;
+  width:100%;
+  max-width:800px;
+  height:380px;
+  overflow:hidden;
+  border-radius:8px;
+  border:1px solid rgba(245,158,11,.25);
+  box-shadow:0 0 40px rgba(0,0,0,.7),0 0 0 1px rgba(245,158,11,.08);
+}
+.carousel-track{
+  display:flex;height:100%;
+  transition:transform .7s cubic-bezier(.77,0,.18,1);
+}
+/* Slide */
+.c-slide{
+  flex:0 0 100%;width:100%;height:100%;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+/* Imagen */
+.c-slide img{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center center;
+  filter:brightness(.72) contrast(1.05) saturate(.95);
+  transition:transform 9s ease;
+}
+.c-slide.on img{ transform:scale(1.05) }
+/* Overlay */
+.c-slide::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 20%,transparent 70%,rgba(0,0,0,.8) 100%),
+    linear-gradient(90deg,rgba(0,0,0,.4) 0%,transparent 18%,transparent 82%,rgba(0,0,0,.4) 100%);
+}
+/* Línea dorada inferior */
+.c-slide::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;z-index:3;
+  background:linear-gradient(90deg,transparent 0%,rgba(245,158,11,.5) 20%,rgba(245,158,11,.9) 50%,rgba(245,158,11,.5) 80%,transparent 100%);
+}
+/* Flechas */
+.c-btn{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.6);border:1.5px solid rgba(245,158,11,.5);
+  color:rgba(245,158,11,.9);font-size:1rem;cursor:pointer;
+  border-radius:50%;transition:all .2s;
+}
+.c-btn:hover{background:rgba(160,90,0,.85);border-color:var(--oro);color:#fff;box-shadow:0 0 20px rgba(245,158,11,.45)}
+.c-btn.prev{left:16px}.c-btn.next{right:16px}
+/* Dots */
+.c-dots{
+  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  z-index:5;display:flex;gap:9px;align-items:center;
+}
+.c-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(245,158,11,.3);cursor:pointer;transition:all .3s;border:1px solid rgba(245,158,11,.2);
+}
+.c-dot.on{background:var(--oro);width:26px;border-radius:14px;box-shadow:0 0 10px rgba(245,158,11,.6);border-color:var(--oro)}
+/* Barra de progreso */
+.c-bar{
+  position:absolute;bottom:0;left:0;height:3px;z-index:6;
+  background:linear-gradient(90deg,var(--oro),#fbbf24);width:0;
+}
+.c-bar.run{width:100%;transition:width 5s linear}
+
+/* ══════════════════════════════════════
+   STATS BAR
+══════════════════════════════════════ */
+.stats-bar{
+  display:flex;justify-content:center;border-bottom:1px solid #1a0000;
+  overflow-x:auto;scrollbar-width:none;
+  background:linear-gradient(180deg,#100000,#060000);position:relative;
+}
+.stats-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#7f1d1d,transparent)}
+.stats-bar::-webkit-scrollbar{display:none}
+.s-pill{display:flex;flex-direction:column;align-items:center;padding:18px 36px;border-right:1px solid #1a0000;min-width:120px;transition:background .2s}
+.s-pill:hover{background:rgba(239,68,68,.04)}
+.s-pill:last-child{border-right:none}
+.s-pill .n{font-family:'Montserrat',sans-serif;font-size:1.9rem;font-weight:900;color:var(--r);line-height:1;text-shadow:0 0 18px rgba(239,68,68,.4)}
+.s-pill .l{font-family:'Montserrat',sans-serif;font-size:.55rem;font-weight:700;color:var(--mut);letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+
+/* ══════════════════════════════════════
+   FILTROS
+══════════════════════════════════════ */
+.filters-bar{
+  display:flex;align-items:center;gap:8px;padding:18px 28px;
+  overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln);background:var(--bg2);
+}
+.filters-bar::-webkit-scrollbar{display:none}
+.f-btn{
+  flex-shrink:0;display:flex;align-items:center;gap:7px;
+  padding:9px 18px;border:1px solid #1e1e1e;border-left:3px solid transparent;
+  background:#0a0a0a;color:var(--mut2);
+  font-family:'Montserrat',sans-serif;font-size:.67rem;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);transition:all .2s;
+}
+.f-btn:hover{border-left-color:var(--r);color:var(--txt);background:rgba(239,68,68,.06)}
+.f-btn.on{background:rgba(100,0,0,.18);border-left-color:var(--r);color:var(--r)}
+.f-btn .kg{font-size:.52rem;color:var(--mut);font-weight:400}
+.f-btn.on .kg{color:rgba(239,68,68,.4)}
+.f-sep{width:1px;height:26px;background:var(--ln2);flex-shrink:0;margin:0 4px}
+.f-btn.p4p{color:rgba(245,158,11,.7);border-left-color:rgba(245,158,11,.4)}
+.f-btn.p4p:hover{border-left-color:var(--oro);color:var(--oro);background:rgba(180,100,0,.08)}
+.f-btn.p4p.on{background:rgba(120,70,0,.2);border-left-color:var(--oro);color:var(--oro)}
+
+/* ══════════════════════════════════════
+   RANKING DIVISIÓN
+══════════════════════════════════════ */
+.rank-wrap{max-width:1120px;margin:0 auto;padding:32px 24px 60px}
+.sec-lbl{
+  font-family:'Montserrat',sans-serif;font-size:.57rem;font-weight:700;
+  color:var(--mut);letter-spacing:4px;text-transform:uppercase;
+  margin-bottom:14px;margin-top:28px;display:flex;align-items:center;gap:8px;
+}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--ln);margin-left:8px}
+.sec-lbl.red{color:rgba(185,28,28,.7)}
+.sec-lbl.red::after{background:linear-gradient(to right,rgba(127,29,29,.5),transparent)}
+
+/* Campeón */
+.champ-card{
+  background:linear-gradient(135deg,#0e0000,#1c0000 55%,#0a0000);
+  border:1px solid rgba(185,28,28,.4);border-left:4px solid var(--r);
+  padding:24px 28px;display:flex;align-items:center;gap:22px;
+  position:relative;overflow:hidden;cursor:pointer;margin-bottom:28px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  animation:pulseRed 3.5s ease-in-out infinite;transition:border-color .3s;
+}
+.champ-card:hover{border-color:rgba(239,68,68,.7)}
+.champ-card::after{content:'CAMPEÓN';position:absolute;bottom:10px;right:16px;font-family:'Montserrat',sans-serif;font-size:4rem;font-weight:900;color:rgba(185,28,28,.05);letter-spacing:8px;pointer-events:none;user-select:none}
+.champ-c{font-family:'Montserrat',sans-serif;font-size:3.5rem;font-weight:900;color:var(--r);flex-shrink:0;line-height:1;text-shadow:0 0 40px rgba(239,68,68,.5)}
+.champ-info{flex:1;min-width:0}
+.champ-name{font-family:'Montserrat',sans-serif;font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:900;color:var(--txt);text-transform:uppercase;letter-spacing:2px;line-height:1.1}
+.champ-nick{font-size:.75rem;color:rgba(239,68,68,.65);font-style:italic;margin-top:3px}
+.champ-country{font-size:.68rem;color:var(--mut2);margin-top:5px;display:flex;align-items:center;gap:5px}
+.champ-rec{display:flex;gap:6px;margin-top:8px}
+.rw{color:#22c55e;font-family:'Montserrat',sans-serif;font-weight:800;font-size:.9rem}
+.rl{color:var(--r);font-family:'Montserrat',sans-serif;font-weight:800;font-size:.9rem}
+.rd2{color:var(--mut);font-family:'Montserrat',sans-serif;font-weight:800;font-size:.9rem}
+.rs{color:var(--mut)}
+.champ-meta{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+.cm{display:flex;flex-direction:column;gap:1px}
+.cm-v{font-family:'Montserrat',sans-serif;font-size:1rem;font-weight:800;color:var(--txt)}
+.cm-l{font-size:.52rem;color:var(--mut);letter-spacing:2px;text-transform:uppercase}
+.champ-badges{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.b-champ{background:linear-gradient(135deg,var(--r),#7f1d1d);color:#fff;font-family:'Montserrat',sans-serif;font-size:.58rem;font-weight:900;letter-spacing:2px;padding:4px 12px;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%)}
+.b-streak{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.3);color:#22c55e;font-family:'Montserrat',sans-serif;font-size:.56rem;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:2px;text-transform:uppercase}
+
+/* Tabla */
+.rank-header{
+  display:grid;grid-template-columns:50px 1fr 88px 88px 88px 88px;
+  padding:7px 14px;font-size:.53rem;color:var(--mut);letter-spacing:2px;text-transform:uppercase;
+  border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin-bottom:3px;
+}
+@media(max-width:640px){.rank-header{grid-template-columns:42px 1fr 68px 68px}.rank-header .hpais,.rank-header .hracha{display:none}}
+.rank-row{
+  display:grid;grid-template-columns:50px 1fr 88px 88px 88px 88px;
+  align-items:center;padding:12px 14px;
+  border:1px solid transparent;border-radius:2px;margin-bottom:4px;
+  cursor:pointer;transition:background .2s,border-color .2s,box-shadow .15s;
+  animation:rowIn .3s ease both;
+}
+.rank-row:hover{background:rgba(90,0,0,.2);border-color:rgba(185,28,28,.28);box-shadow:inset 4px 0 0 var(--rd)}
+@media(max-width:640px){.rank-row{grid-template-columns:42px 1fr 68px 68px}.rank-row .cpais,.rank-row .cracha{display:none}}
+.cpos{display:flex;align-items:center;justify-content:center;gap:2px}
+.pnum{font-family:'Montserrat',sans-serif;font-size:1rem;font-weight:900;color:var(--mut);line-height:1}
+.pnum.t1{color:var(--r);font-size:1.2rem;text-shadow:0 0 10px rgba(239,68,68,.45)}
+.pnum.t2{color:var(--mut2)}.pnum.t3{color:#cd7c32}
+.pt{font-size:.5rem;margin-left:1px}
+.tu{color:#22c55e}.td{color:var(--r)}.te{color:var(--mut)}
+.cnombre{display:flex;align-items:center;gap:10px;min-width:0;padding-right:8px}
+.favatar{width:34px;height:34px;border-radius:50%;background:var(--bg3);border:2px solid var(--ln2);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;transition:border-color .2s}
+.rank-row:hover .favatar{border-color:var(--r)}
+.fname{font-family:'Montserrat',sans-serif;font-size:.85rem;font-weight:800;color:var(--txt);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnick{font-size:.62rem;color:var(--mut);font-style:italic;margin-top:1px}
+.crec,.cpais,.cracha,.cpts{font-family:'Montserrat',sans-serif;font-size:.75rem;font-weight:700;text-align:center}
+.crec{color:var(--mut2)}.crec .w{color:#22c55e}.crec .l{color:var(--r)}
+.cpais{font-size:.7rem;color:var(--mut2)}
+.cracha{font-size:.68rem}.rv{color:#22c55e}.rl2{color:var(--r)}
+.cpts{color:var(--r);font-size:.8rem}
+.rsep{height:1px;background:var(--ln);margin:8px 0;opacity:.4}
+
+/* ══════════════════════════════════════
+   P4P — SECCIÓN DORADA SEPARADA
+══════════════════════════════════════ */
+#p4pSection{
+  display:none;
+  background:linear-gradient(180deg,#030200,#060400);
+  border-top:2px solid rgba(245,158,11,.3);
+  padding:0 0 80px;
+}
+.p4p-wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.p4p-header{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0a0700,#1a1000 40%,#0d0900);
+  border:1px solid rgba(245,158,11,.3);border-bottom:2px solid rgba(245,158,11,.5);
+  padding:40px 44px 30px;margin-bottom:28px;
+  clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+  animation:pulseGold 4s ease-in-out infinite;
+}
+.p4p-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 80% at 50% 50%,rgba(180,120,0,.1),transparent 70%);pointer-events:none}
+.p4p-header::after{content:'POUND FOR POUND';position:absolute;bottom:8px;right:20px;font-family:'Montserrat',sans-serif;font-size:4.5rem;font-weight:900;color:rgba(180,120,0,.05);letter-spacing:8px;pointer-events:none;user-select:none}
+.p4p-title{
+  font-family:'Montserrat',sans-serif;font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:900;letter-spacing:5px;text-transform:uppercase;
+  background:linear-gradient(90deg,#fde68a 0%,#f59e0b 35%,#fde68a 55%,#d97706 75%,#fde68a 100%);
+  background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:goldShine 4s linear infinite;
+}
+.p4p-sub{font-size:.63rem;color:rgba(180,120,0,.65);letter-spacing:3px;text-transform:uppercase;margin-top:5px;font-family:'Montserrat',sans-serif;font-weight:700}
+.p4p-rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,.55),rgba(245,158,11,.8),rgba(245,158,11,.55),transparent);margin:16px 0 0}
+/* Cards P4P */
+.p4p-grid{display:flex;flex-direction:column;gap:10px}
+.p4p-card{
+  background:linear-gradient(135deg,#090600,#130d00 60%,#090600);
+  border:1px solid rgba(180,120,0,.25);border-left:3px solid rgba(245,158,11,.6);
+  padding:18px 22px;display:flex;align-items:center;gap:18px;
+  position:relative;overflow:hidden;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);
+  transition:border-color .25s,background .25s;
+}
+.p4p-card:hover{border-color:rgba(245,158,11,.65);background:linear-gradient(135deg,#100900,#1c1200 60%,#100900)}
+.p4p-card.top1{border-left-color:var(--oro);border-color:rgba(245,158,11,.5);background:linear-gradient(135deg,#120a00,#1e1200 55%,#0e0800);animation:pulseGold 3.5s ease-in-out infinite}
+.p4p-card.top1::before{content:'';position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,rgba(180,120,0,.14),transparent 70%);pointer-events:none}
+.p4p-pos{font-family:'Montserrat',sans-serif;font-size:2.2rem;font-weight:900;color:rgba(120,80,0,.4);line-height:1;flex-shrink:0;min-width:52px;text-align:center}
+.p4p-card.top1 .p4p-pos{color:var(--oro);text-shadow:0 0 20px rgba(245,158,11,.5);font-size:2.6rem}
+.p4p-av{width:48px;height:48px;border-radius:50%;background:#0a0700;border:2px solid rgba(120,80,0,.4);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;transition:border-color .2s}
+.p4p-card:hover .p4p-av,.p4p-card.top1 .p4p-av{border-color:var(--oro)}
+.p4p-info{flex:1;min-width:0}
+.p4p-name{font-family:'Montserrat',sans-serif;font-size:.92rem;font-weight:900;color:var(--txt);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p4p-card.top1 .p4p-name{background:linear-gradient(90deg,#fde68a,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:goldShine 3s linear infinite}
+.p4p-nick{font-size:.63rem;color:rgba(180,120,0,.65);font-style:italic;margin-top:2px}
+.p4p-meta{display:flex;gap:20px;margin-top:7px;flex-wrap:wrap}
+.p4p-st{display:flex;flex-direction:column;gap:1px}
+.p4p-sv{font-family:'Montserrat',sans-serif;font-size:.8rem;font-weight:700;color:var(--txt)}
+.p4p-sl{font-size:.5rem;color:rgba(120,80,0,.65);letter-spacing:2px;text-transform:uppercase}
+.p4p-div{font-size:.58rem;color:rgba(180,120,0,.6);letter-spacing:2px;text-transform:uppercase;margin-top:4px;font-family:'Montserrat',sans-serif;font-weight:700}
+.p4p-pts{font-family:'Montserrat',sans-serif;font-size:1.15rem;font-weight:900;color:var(--oro);flex-shrink:0;text-shadow:0 0 12px rgba(245,158,11,.4)}
+.p4p-card.top1 .p4p-pts{font-size:1.4rem}
+
+/* ══════════════════════════════════════
+   MODAL
+══════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-card{background:linear-gradient(160deg,#0e0000,#160000 50%,#0a0000);border:1px solid rgba(185,28,28,.45);border-left:4px solid var(--r);max-width:520px;width:100%;padding:30px;position:relative;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transform:translateY(24px);transition:transform .3s;max-height:90vh;overflow-y:auto}
+.modal-overlay.open .modal-card{transform:translateY(0)}
+.modal-card.gold{background:linear-gradient(160deg,#0e0900,#190f00 50%,#0a0600);border-color:rgba(245,158,11,.45);border-left-color:var(--oro)}
+.modal-close{position:absolute;top:12px;right:12px;background:#111;border:1px solid var(--ln2);color:var(--mut);width:28px;height:28px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;transition:all .2s}
+.modal-close:hover{border-color:var(--r);color:var(--r)}
+.modal-hdr{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.modal-av{width:56px;height:56px;border-radius:50%;background:var(--bg3);border:2px solid var(--r);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+.gold .modal-av{border-color:var(--oro)}
+.modal-badge{font-family:'Montserrat',sans-serif;font-size:.55rem;font-weight:700;letter-spacing:2px;color:var(--r);text-transform:uppercase;margin-bottom:2px}
+.gold .modal-badge{color:var(--oro)}
+.modal-name{font-family:'Montserrat',sans-serif;font-size:1.2rem;font-weight:900;color:var(--txt);text-transform:uppercase;letter-spacing:1px;line-height:1.2}
+.modal-nick{font-size:.72rem;color:var(--mut);font-style:italic;margin-top:2px}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:16px}
+.modal-stat{background:#0a0a0a;border:1px solid var(--ln);padding:10px;text-align:center;border-radius:2px}
+.modal-stat .mv{font-family:'Montserrat',sans-serif;font-size:1rem;font-weight:800;color:var(--txt)}
+.modal-stat .ml{font-size:.52rem;color:var(--mut);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.modal-bio{font-size:.78rem;color:var(--mut2);line-height:1.75;border-top:1px solid var(--ln);padding-top:13px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--ln2);border-left:3px solid var(--r);color:var(--txt);padding:10px 16px;border-radius:2px;font-family:'Montserrat',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;box-shadow:0 8px 28px rgba(0,0,0,.6);transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;z-index:2000;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast i{color:var(--r)}
+
+/* FOOTER */
+.premium-footer{background:var(--bg2);border-top:1px solid var(--ln);padding:26px 24px}
+.footer-content{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-copy,.footer-motto{font-size:.7rem;color:var(--mut);letter-spacing:2px;text-transform:uppercase}
+.footer-social{display:flex;gap:14px}
+.footer-social i{color:var(--mut);font-size:.95rem;cursor:pointer;transition:color .2s}
+.footer-social i:hover{color:var(--r)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="premium-nav">
+  <div class="nav-container">
+    <div class="nav-logo"><i class="fas fa-dragon"></i><span>ARENA</span></div>
+    <div class="nav-links">
+      <a href="examen2.0.html"><i class="fas fa-home"></i> INICIO</a>
+      <a href="peleadores.html"><i class="fas fa-users"></i> PELEADORES</a>
+      <a href="ranking.html" class="active"><i class="fas fa-chart-line"></i> RANKING</a>
+      <a href="videos.html"><i class="fas fa-video"></i> VIDEOS</a>
+      <a href="eventos.html"><i class="fas fa-ticket-alt"></i> EVENTOS</a>
+    </div>
+    <div class="nav-user"><i class="fas fa-crown"></i><span id="nombreGuerreroNav">Guerrero</span></div>
+  </div>
+</nav>
+
+<!-- ══ 1. CARRUSEL — centrado y compacto ══ -->
+<div class="carousel-outer">
+  <div class="carousel-wrap">
+    <div class="carousel-track" id="cTrack">
+
+      <!-- ─── SLIDE 1 — reemplaza src con tu imagen real ─── -->
+      <div class="c-slide on">
+        <img src="uf.html" alt="Slide 1">
+      </div>
+
+      <!-- ─── SLIDE 2 ─── -->
+      <div class="c-slide">
+        <img src="gsp.html" alt="Slide 2">
+      </div>
+
+      <!-- ─── SLIDE 3 ─── -->
+      <div class="c-slide">
+        <img src="cinturon.html" alt="Slide 3">
+      </div>
+
+    </div>
+
+    <!-- Flechas de navegación -->
+    <button class="c-btn prev" onclick="cMove(-1)"><i class="fas fa-chevron-left"></i></button>
+    <button class="c-btn next" onclick="cMove(1)"><i class="fas fa-chevron-right"></i></button>
+
+    <!-- Indicadores -->
+    <div class="c-dots" id="cDots">
+      <div class="c-dot on" onclick="cGo(0)"></div>
+      <div class="c-dot"    onclick="cGo(1)"></div>
+      <div class="c-dot"    onclick="cGo(2)"></div>
+    </div>
+
+    <!-- Barra de progreso automático -->
+    <div class="c-bar" id="cBar"></div>
+  </div>
+</div>
+
+<!-- ══ 2. STATS ══ -->
+<div class="stats-bar">
+  <div class="s-pill"><div class="n">4</div><div class="l">Divisiones</div></div>
+  <div class="s-pill"><div class="n">40</div><div class="l">Guerreros</div></div>
+  <div class="s-pill"><div class="n">4</div><div class="l">Campeones</div></div>
+  <div class="s-pill"><div class="n">10</div><div class="l">P4P Top</div></div>
+</div>
+
+<!-- ══ 3. FILTROS ══ -->
+<div class="filters-bar">
+  <button class="f-btn on"  onclick="verDiv('pluma',this)"><i class="fas fa-feather"></i> Pluma <span class="kg">65kg</span></button>
+  <button class="f-btn"     onclick="verDiv('ligero',this)"><i class="fas fa-bolt"></i> Ligero <span class="kg">70kg</span></button>
+  <button class="f-btn"     onclick="verDiv('welter',this)"><i class="fas fa-fist-raised"></i> Wélter <span class="kg">77kg</span></button>
+  <button class="f-btn"     onclick="verDiv('medio',this)"><i class="fas fa-dragon"></i> Medio <span class="kg">83kg</span></button>
+  <button class="f-btn"     onclick="verDiv('pesado',this)"><i class="fas fa-skull"></i> Pesado <span class="kg">120kg</span></button>
+  <div class="f-sep"></div>
+  <button class="f-btn p4p" id="btnP4P" onclick="verP4P(this)">
+    <i class="fas fa-crown"></i> Libra × Libra <span class="kg" style="color:rgba(245,158,11,.4)">P4P</span>
+  </button>
+</div>
+
+<!-- ══ 4. RANKING DIVISIONES ══ -->
+<div class="rank-wrap" id="rankWrap">
+  <div id="rankContainer"></div>
+</div>
+
+<!-- ══ 5. P4P ══ -->
+<div id="p4pSection">
+  <div class="p4p-wrap">
+    <div class="p4p-header">
+      <div class="p4p-title"><i class="fas fa-crown"></i> POUND FOR POUND — TOP 10</div>
+      <div class="p4p-sub">Los combatientes más completos del planeta. Sin importar el peso.</div>
+      <div class="p4p-rule"></div>
+    </div>
+    <div class="p4p-grid" id="p4pGrid"></div>
+  </div>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-card" id="modalCard">
+    <button class="modal-close" onclick="closeModalBtn()"><i class="fas fa-times"></i></button>
+    <div class="modal-hdr">
+      <div class="modal-av" id="mAv">👊</div>
+      <div>
+        <div class="modal-badge" id="mBadge"></div>
+        <div class="modal-name"  id="mName"></div>
+        <div class="modal-nick"  id="mNick"></div>
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-stat"><div class="mv" id="mRec"></div><div class="ml">Récord</div></div>
+      <div class="modal-stat"><div class="mv" id="mPts"></div><div class="ml">Puntos</div></div>
+      <div class="modal-stat"><div class="mv" id="mRach"></div><div class="ml">Racha</div></div>
+      <div class="modal-stat"><div class="mv" id="mPais"></div><div class="ml">País</div></div>
+      <div class="modal-stat"><div class="mv" id="mEdad"></div><div class="ml">Edad</div></div>
+      <div class="modal-stat"><div class="mv" id="mFin"></div><div class="ml">Finish %</div></div>
+    </div>
+    <div class="modal-bio" id="mBio"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"><i class="fas fa-fire"></i><span id="toastTxt"></span></div>
+
+<footer class="premium-footer">
+  <div class="footer-content">
+    <div class="footer-copy"><i class="fas fa-copyright"></i> MMA 2026 — Luis Fernando Solis Garcia</div>
+    <div class="footer-social"><i class="fab fa-instagram"></i><i class="fab fa-twitter"></i><i class="fab fa-youtube"></i></div>
+    <div class="footer-motto">SANGRE, RESPETO Y GLORIA</div>
+  </div>
+</footer>
+
+<script src="motor.js"></script>
+<script>
+/* ════ DATOS ════ */
+var R = {
+  pluma:{cat:'Peso Pluma',lim:'65 kg',
+    campeon:{nombre:'Alexander Volkanovski',apodo:'"The Great"',emoji:'🦘',pais:'🇦🇺 Australia',record:{w:28,l:4,d:0},racha:'2V',puntos:9700,edad:37,finish:'62%',bio:'Recuperó el título tras vencer a Diego Lopes dos veces. Leyenda en su segunda etapa.'},
+    lista:[
+      {pos:1,nombre:'Movsar Evloev',       apodo:'"The Undefeated"',emoji:'🦅',pais:'🇷🇺 Rusia',   record:{w:18,l:0,d:0},racha:'+18',puntos:9100,edad:31,finish:'28%',trend:'up',  bio:'Invicto. Wrestling de élite. Próximo contendiente.'},
+      {pos:2,nombre:'Diego Lopes',          apodo:'"El Guapo"',     emoji:'🌶️',pais:'🇲🇽 México',  record:{w:25,l:6,d:0},racha:'-2', puntos:8800,edad:30,finish:'84%',trend:'down',bio:'Perdió dos veces ante Volkanovski. Sigue siendo amenaza.'},
+      {pos:3,nombre:'Lerone Murphy',        apodo:'"The Miracle"',  emoji:'✨',pais:'🇬🇧 UK',       record:{w:14,l:0,d:1},racha:'+5', puntos:8400,edad:33,finish:'71%',trend:'up',  bio:'Invicto. Racha ascendente imparable.'},
+      {pos:4,nombre:'Aljamain Sterling',    apodo:'"Funk Master"',  emoji:'🎸',pais:'🇺🇸 EE.UU.',  record:{w:24,l:4,d:0},racha:'+2', puntos:8100,edad:36,finish:'57%',trend:'up',  bio:'Excampeón gallo que subió a pluma con éxito.'},
+      {pos:5,nombre:'Yair Rodríguez',       apodo:'"El Pantera"',   emoji:'🐆',pais:'🇲🇽 México',  record:{w:16,l:5,d:0},racha:'-2', puntos:7800,edad:33,finish:'88%',trend:'down',bio:'El más creativo del octágono. Necesita recuperarse.'},
+      {pos:6,nombre:'Jean Silva',           apodo:'"The Nerf"',     emoji:'🐍',pais:'🇧🇷 Brasil',  record:{w:14,l:2,d:0},racha:'+4', puntos:7500,edad:29,finish:'86%',trend:'up',  bio:'Ascenso meteórico. Potencia de KO.'},
+      {pos:7,nombre:'Arnold Allen',         apodo:'"Almighty"',     emoji:'⚡',pais:'🇬🇧 UK',       record:{w:19,l:3,d:0},racha:'+1', puntos:7200,edad:32,finish:'47%',trend:'eq',  bio:'Sólido y consistente.'},
+      {pos:8,nombre:'Youssef Zalal',        apodo:'"Moroccan Devil"',emoji:'🌵',pais:'🇲🇦 Marruecos',record:{w:16,l:5,d:0},racha:'+6',puntos:6900,edad:28,finish:'62%',trend:'up',  bio:'Regreso triunfal al top 10.'},
+      {pos:9,nombre:'Steve Garcia',         apodo:'"Mean Machine"', emoji:'⚙️',pais:'🇺🇸 EE.UU.',  record:{w:16,l:5,d:0},racha:'+4', puntos:6600,edad:33,finish:'88%',trend:'up',  bio:'Poder de KO excepcional.'},
+      {pos:10,nombre:'Kevin Vallejos',      apodo:'"El Alacrán"',   emoji:'🦂',pais:'🇦🇷 Argentina',record:{w:14,l:1,d:0},racha:'+5',puntos:6300,edad:27,finish:'86%',trend:'up',  bio:'Joven promesa argentina.'}
+    ]},
+  ligero:{cat:'Peso Ligero',lim:'70 kg',
+    campeon:{nombre:'Ilia Topuria',apodo:'"El Matador"',emoji:'🐂',pais:'🇪🇸 España',record:{w:17,l:0,d:0},racha:'17V',puntos:9999,edad:29,finish:'94%',bio:'N.°2 P4P. Subió de peso y noqueó a Charles Oliveira. Defiende ante Gaethje el 14 de junio.'},
+    lista:[
+      {pos:1,nombre:'Justin Gaethje',      apodo:'"The Highlight"',emoji:'💥',pais:'🇺🇸 EE.UU.',    record:{w:25,l:5,d:0},racha:'+1',puntos:9200,edad:37,finish:'84%',trend:'up',  bio:'Campeón interino. Pelea por título unificado vs Topuria.'},
+      {pos:2,nombre:'Arman Tsarukyan',     apodo:'"Ahalkalakets"', emoji:'🏔️',pais:'🇦🇲 Armenia',  record:{w:23,l:3,d:0},racha:'+3',puntos:8900,edad:29,finish:'65%',trend:'up',  bio:'El mejor sin título. Espera su oportunidad.'},
+      {pos:3,nombre:'Charles Oliveira',    apodo:'"Do Bronx"',     emoji:'🌳',pais:'🇧🇷 Brasil',     record:{w:34,l:10,d:0},racha:'-1',puntos:8600,edad:36,finish:'97%',trend:'down',bio:'Noqueado por Topuria. Récord de finishes en UFC.'},
+      {pos:4,nombre:'Max Holloway',        apodo:'"Blessed"',      emoji:'🌺',pais:'🇺🇸 EE.UU.',    record:{w:26,l:7,d:0},racha:'-1',puntos:8300,edad:34,finish:'54%',trend:'down',bio:'Bajó a ligero. Leyenda viva.'},
+      {pos:5,nombre:'Benoît Saint-Denis',  apodo:'"God of War"',   emoji:'⚔️',pais:'🇫🇷 Francia',   record:{w:13,l:2,d:0},racha:'+2',puntos:8000,edad:30,finish:'92%',trend:'up',  bio:'Violencia pura cada pelea.'},
+      {pos:6,nombre:'Paddy Pimblett',      apodo:'"The Baddy"',    emoji:'💷',pais:'🇬🇧 UK',         record:{w:22,l:3,d:0},racha:'+4',puntos:7700,edad:31,finish:'73%',trend:'up',  bio:'Fenómeno de popularidad con BJJ letal.'},
+      {pos:7,nombre:'Mateusz Gamrot',      apodo:'"Gamer"',        emoji:'🎮',pais:'🇵🇱 Polonia',    record:{w:24,l:2,d:0},racha:'+3',puntos:7400,edad:35,finish:'54%',trend:'up',  bio:'Wrestling de élite y cardio excepcional.'},
+      {pos:8,nombre:'Dan Hooker',          apodo:'"The Hangman"',  emoji:'🪢',pais:'🇳🇿 N. Zelanda', record:{w:23,l:12,d:0},racha:'-1',puntos:7100,edad:35,finish:'77%',trend:'down',bio:'Siempre da guerra. Barbilla de acero.'},
+      {pos:9,nombre:'Renato Moicano',      apodo:'"Money"',        emoji:'💰',pais:'🇧🇷 Brasil',     record:{w:19,l:5,d:1},racha:'+3',puntos:6800,edad:36,finish:'74%',trend:'up',  bio:'BJJ letal y personalidad única.'},
+      {pos:10,nombre:'Mauricio Ruffy',     apodo:'"The Nerf"',     emoji:'🎯',pais:'🇧🇷 Brasil',     record:{w:11,l:2,d:0},racha:'+2',puntos:6500,edad:29,finish:'91%',trend:'up',  bio:'Nuevo prospecto brasileño imparable.'}
+    ]},
+  welter:{cat:'Peso Wélter',lim:'77 kg',
+    campeon:{nombre:'Islam Makhachev',apodo:'"The Eagle II"',emoji:'🦅',pais:'🇷🇺 Rusia',record:{w:28,l:1,d:0},racha:'16V',puntos:9999,edad:34,finish:'69%',bio:'N.°1 P4P. Subió a wélter y sigue invicto. Racha empatada con el gran Anderson Silva.'},
+    lista:[
+      {pos:1,nombre:'Ian Machado Garry',   apodo:'"The Future"',   emoji:'🔮',pais:'🇮🇪 Irlanda',  record:{w:16,l:0,d:0},racha:'+16',puntos:9200,edad:28,finish:'67%',trend:'up',  bio:'Invicto. Siguiente retador al título.'},
+      {pos:2,nombre:'Carlos Prates',       apodo:'"The Nightmare"',emoji:'🌙',pais:'🇧🇷 Brasil',   record:{w:22,l:6,d:0},racha:'+5', puntos:8900,edad:32,finish:'86%',trend:'up',  bio:'KO sobre JDM lo catapultó al top 2.'},
+      {pos:3,nombre:'Michael Morales',     apodo:'"Mayonesa"',     emoji:'⭐',pais:'🇪🇨 Ecuador',  record:{w:17,l:0,d:0},racha:'+17',puntos:8600,edad:26,finish:'82%',trend:'up',  bio:'Joven ecuatoriano invicto. Ascenso imparable.'},
+      {pos:4,nombre:'Jack Della Maddalena',apodo:'"JDM"',          emoji:'🐨',pais:'🇦🇺 Australia',record:{w:17,l:3,d:0},racha:'-1', puntos:8300,edad:29,finish:'82%',trend:'down',bio:'Excampeón. Perdió el título ante Makhachev.'},
+      {pos:5,nombre:'Gabriel Bonfim',      apodo:'"Marretinha"',   emoji:'🔨',pais:'🇧🇷 Brasil',   record:{w:17,l:0,d:0},racha:'+17',puntos:8000,edad:28,finish:'88%',trend:'up',  bio:'Dominó a Belal Muhammad. Ascenso explosivo.'},
+      {pos:6,nombre:'Sean Brady',          apodo:'"The Tarzan"',   emoji:'🌿',pais:'🇺🇸 EE.UU.',   record:{w:16,l:2,d:0},racha:'+3', puntos:7700,edad:33,finish:'71%',trend:'eq',  bio:'Grappling sólido y mentalidad de hierro.'},
+      {pos:7,nombre:'Belal Muhammad',      apodo:'"Remember The Name"',emoji:'📝',pais:'🇺🇸 EE.UU.',record:{w:24,l:6,d:1},racha:'-3',puntos:7400,edad:37,finish:'43%',trend:'down',bio:'Excampeón. Tres derrotas seguidas.'},
+      {pos:8,nombre:'Leon Edwards',        apodo:'"Rocky"',        emoji:'🪨',pais:'🇬🇧 UK',        record:{w:22,l:5,d:0},racha:'-2', puntos:7100,edad:34,finish:'59%',trend:'down',bio:'Excampeón. En proceso de recuperación.'},
+      {pos:9,nombre:'Kamaru Usman',        apodo:'"Nigerian Nightmare"',emoji:'👑',pais:'🇳🇬 Nigeria',record:{w:20,l:5,d:0},racha:'-3',puntos:6800,edad:38,finish:'52%',trend:'down',bio:'Excampeón histórico. Cuesta arriba.'},
+      {pos:10,nombre:'Joaquin Buckley',    apodo:'"New Mansa"',    emoji:'💪',pais:'🇺🇸 EE.UU.',   record:{w:20,l:7,d:0},racha:'-1', puntos:6500,edad:31,finish:'80%',trend:'down',bio:'Potente pero inconsistente.'}
+    ]},
+  medio:{cat:'Peso Medio',lim:'83 kg',
+    campeon:{nombre:'Sean Strickland',apodo:'"Tarzan"',emoji:'🦧',pais:'🇺🇸 EE.UU.',record:{w:30,l:6,d:0},racha:'+2',puntos:9800,edad:35,finish:'46%',bio:'Bicampeón. Venció a Khamzat Chimaev como gran underdog en UFC 328. Volumen de boxeo sin igual.'},
+    lista:[
+      {pos:1,nombre:'Khamzat Chimaev',     apodo:'"Borz"',            emoji:'🐺',pais:'🇸🇪 Suecia',   record:{w:15,l:1,d:0},racha:'-1',puntos:9400,edad:32,finish:'77%',trend:'down',bio:'Perdió el título ante Strickland. Sigue siendo élite.'},
+      {pos:2,nombre:'Dricus Du Plessis',   apodo:'"Stillknocks"',     emoji:'🦏',pais:'🇿🇦 Sudáfrica',record:{w:23,l:3,d:0},racha:'-1',puntos:9100,edad:32,finish:'91%',trend:'down',bio:'Excampeón. Busca revancha.'},
+      {pos:3,nombre:'Nassourdine Imavov',  apodo:'"The Sniper"',      emoji:'🎯',pais:'🇫🇷 Francia',  record:{w:16,l:4,d:0},racha:'+3',puntos:8800,edad:30,finish:'62%',trend:'up',  bio:'Próximo retador. Boxeo preciso y técnico.'},
+      {pos:4,nombre:'Brendan Allen',       apodo:'"All Business"',    emoji:'💼',pais:'🇺🇸 EE.UU.',  record:{w:25,l:5,d:0},racha:'+5',puntos:8500,edad:30,finish:'70%',trend:'up',  bio:'BJJ letal. Racha impresionante.'},
+      {pos:5,nombre:'Caio Borralho',       apodo:'"The Natural"',     emoji:'🌊',pais:'🇧🇷 Brasil',  record:{w:17,l:1,d:1},racha:'+4',puntos:8200,edad:32,finish:'63%',trend:'down',bio:'Técnico completo. Bajó un puesto por Allen.'},
+      {pos:6,nombre:'Anthony Hernandez',   apodo:'"Fluffy"',          emoji:'☁️',pais:'🇺🇸 EE.UU.',  record:{w:13,l:2,d:0},racha:'+6',puntos:7900,edad:32,finish:'77%',trend:'up',  bio:'Cardio infinito. No para nunca.'},
+      {pos:7,nombre:'Joe Pyfer',           apodo:'"Bodybag"',         emoji:'⚰️',pais:'🇺🇸 EE.UU.',  record:{w:14,l:3,d:0},racha:'+2',puntos:7600,edad:29,finish:'86%',trend:'up',  bio:'Potencia bruta. KOs espectaculares.'},
+      {pos:8,nombre:'Reinier De Ridder',   apodo:'"The Dutch Knight"',emoji:'🛡️',pais:'🇳🇱 Holanda', record:{w:19,l:2,d:0},racha:'+3',puntos:7300,edad:35,finish:'79%',trend:'up',  bio:'Excampeón ONE. Grappling de élite.'},
+      {pos:9,nombre:'Israel Adesanya',     apodo:'"Last Stylebender"',emoji:'🥋',pais:'🇳🇬 Nigeria', record:{w:24,l:5,d:0},racha:'-2',puntos:7000,edad:36,finish:'58%',trend:'down',bio:'Excampeón. Necesita resurgir.'},
+      {pos:10,nombre:'Robert Whittaker',   apodo:'"The Reaper"',      emoji:'💀',pais:'🇦🇺 Australia',record:{w:25,l:8,d:0},racha:'-1',puntos:6700,edad:35,finish:'60%',trend:'down',bio:'Leyenda. En su ocaso pero siempre peligroso.'}
+    ]},
+  pesado:{cat:'Peso Pesado',lim:'120 kg',
+    campeon:{nombre:'Jon Jones',apodo:'"Bones"',emoji:'💀',pais:'🇺🇸 EE.UU.',record:{w:27,l:1,d:0},racha:'4V',puntos:9999,edad:36,finish:'55%',bio:'El mejor de todos los tiempos. Dos divisiones dominadas con brutalidad absoluta. IQ de combate irrepetible.'},
+    lista:[
+      {pos:1,nombre:'Stipe Miocic',          apodo:'"Stone Cold"',      emoji:'🪨',pais:'🇺🇸 EE.UU.',  record:{w:21,l:4,d:0},racha:'+1',puntos:8600,edad:41,finish:'76%',trend:'up',  bio:'El campeón más exitoso en la historia del peso pesado UFC.'},
+      {pos:2,nombre:'Ciryl Gane',            apodo:'"Bon Gamin"',       emoji:'🥊',pais:'🇫🇷 Francia', record:{w:12,l:2,d:0},racha:'+2',puntos:8200,edad:33,finish:'58%',trend:'up',  bio:'El pesado más técnico y móvil de la historia.'},
+      {pos:3,nombre:'Tom Aspinall',          apodo:'"The Machine"',     emoji:'⚙️',pais:'🇬🇧 UK',      record:{w:14,l:3,d:0},racha:'+4',puntos:8000,edad:30,finish:'86%',trend:'up',  bio:'Campeón interino. La combinación más explosiva del pesado.'},
+      {pos:4,nombre:'Sergei Pavlovich',      apodo:'"Big Dima"',        emoji:'🔴',pais:'🇷🇺 Rusia',   record:{w:18,l:2,d:0},racha:'-1',puntos:7400,edad:31,finish:'94%',trend:'down',bio:'El KO más rápido del peso pesado. Potencia terrorífica.'},
+      {pos:5,nombre:'Curtis Blaydes',        apodo:'"Razor"',           emoji:'🪒',pais:'🇺🇸 EE.UU.',  record:{w:18,l:4,d:1},racha:'+2',puntos:6800,edad:33,finish:'61%',trend:'up',  bio:'El wrestler más dominante del peso pesado.'},
+      {pos:6,nombre:'Alexander Volkov',      apodo:'"Drago"',           emoji:'🐉',pais:'🇷🇺 Rusia',   record:{w:37,l:10,d:0},racha:'+1',puntos:6400,edad:35,finish:'65%',trend:'up', bio:'El europeo más completo. Técnica de kickboxing superior.'},
+      {pos:7,nombre:'Derrick Lewis',         apodo:'"The Black Beast"', emoji:'🦬',pais:'🇺🇸 EE.UU.',  record:{w:28,l:11,d:0},racha:'-1',puntos:6100,edad:38,finish:'96%',trend:'down',bio:'Una derecha que ha terminado carreras. KO puro.'},
+      {pos:8,nombre:'Jairzinho Rozenstruik', apodo:'"Bigi Boy"',        emoji:'💫',pais:'🇸🇷 Surinam', record:{w:14,l:4,d:0},racha:'+2',puntos:5700,edad:35,finish:'93%',trend:'up',  bio:'Kickboxer de clase mundial. La barbilla más dura del pesado.'},
+      {pos:9,nombre:'Tai Tuivasa',           apodo:'"Bam Bam"',         emoji:'🥂',pais:'🇦🇺 Australia',record:{w:15,l:6,d:0},racha:'-1',puntos:5200,edad:30,finish:'93%',trend:'down',bio:'KOs brutales. La celebración con la lata ya es leyenda.'},
+      {pos:10,nombre:'Augusto Sakai',        apodo:'"Dodger"',          emoji:'🎯',pais:'🇧🇷 Brasil',   record:{w:16,l:5,d:0},racha:'+2',puntos:4900,edad:34,finish:'69%',trend:'up',  bio:'El técnico más infravalorado del peso pesado.'}
+    ]}
+};
+
+var P4P = [
+  {pos:1, nombre:'Islam Makhachev',    apodo:'"The Eagle II"',  emoji:'🦅', div:'Peso Wélter',  pais:'🇷🇺 Rusia',      record:{w:28,l:1,d:0}, puntos:9999, finish:'69%', edad:34, racha:'16V', bio:'N.°1 indiscutido. Racha de 16 victorias consecutivas.'},
+  {pos:2, nombre:'Ilia Topuria',       apodo:'"El Matador"',    emoji:'🐂', div:'Peso Ligero',  pais:'🇪🇸 España',     record:{w:17,l:0,d:0}, puntos:9900, finish:'94%', edad:29, racha:'17V', bio:'Invicto. Subió de división y noqueó a Oliveira.'},
+  {pos:3, nombre:'A. Volkanovski',     apodo:'"The Great"',     emoji:'🦘', div:'Peso Pluma',   pais:'🇦🇺 Australia',  record:{w:28,l:4,d:0}, puntos:9700, finish:'62%', edad:37, racha:'+2',  bio:'Recuperó su trono. Una leyenda en su segunda etapa.'},
+  {pos:4, nombre:'Alex Pereira',       apodo:'"Poatan"',        emoji:'🏹', div:'Pesado Interino',pais:'🇧🇷 Brasil',   record:{w:13,l:3,d:0}, puntos:9500, finish:'92%', edad:38, racha:'+3',  bio:'Busca el título del peso pesado. Potencia de otro planeta.'},
+  {pos:5, nombre:'Petr Yan',           apodo:'"No Mercy"',      emoji:'🔥', div:'Peso Gallo',   pais:'🇷🇺 Rusia',     record:{w:20,l:5,d:0}, puntos:9300, finish:'55%', edad:33, racha:'+4',  bio:'Campeón. Regreso triunfal. Técnica impecable.'},
+  {pos:6, nombre:'Tom Aspinall',       apodo:'"The prince"',   emoji:'⚙️', div:'Peso Pesado',  pais:'🇬🇧 UK',        record:{w:14,l:3,d:0}, puntos:9100, finish:'86%', edad:30, racha:'+4',  bio:'Campeón interino. Espera rival indiscutido.'},
+  {pos:7, nombre:'Merab Dvalishvili',  apodo:'"The Machine"',   emoji:'🏔️', div:'Peso Gallo',   pais:'🇬🇪 Georgia',   record:{w:21,l:5,d:0}, puntos:8900, finish:'48%', edad:35, racha:'+3',  bio:'Excampeón. Pelea por trilogía. Cardio sobrehumano.'},
+  {pos:8, nombre:'Sean Strickland',    apodo:'"Tarzan"',        emoji:'🦧', div:'Peso Medio',   pais:'🇺🇸 EE.UU.',    record:{w:30,l:6,d:0}, puntos:8700, finish:'46%', edad:35, racha:'+2',  bio:'Sorprendió al mundo venciendo a Chimaev como underdog.'},
+  {pos:9, nombre:'Joshua Van',         apodo:'"The Last Stylebender"',emoji:'⚡',div:'Peso Mosca',pais:'🇺🇸 EE.UU.',  record:{w:17,l:2,d:0}, puntos:8500, finish:'76%', edad:25, racha:'+5',  bio:'Campeón mosca más joven. Futuro brillante.'},
+  {pos:10,nombre:'Khamzat Chimaev',    apodo:'"Borz"',          emoji:'🐺', div:'Peso Medio',   pais:'🇸🇪 Suecia',    record:{w:15,l:1,d:0}, puntos:8300, finish:'77%', edad:32, racha:'-1',  bio:'Cayó por primera vez pero sigue siendo élite mundial.'}
+];
+
+/* ════ RENDER DIVISIÓN ════ */
+function renderDiv(cat) {
+  var d = R[cat]; if (!d) return;
+  var h = '';
+  var c = d.campeon;
+  h += '<div class="sec-lbl red"><i class="fas fa-crown"></i> Campeón — ' + d.cat + ' (' + d.lim + ')</div>';
+  h += '<div class="champ-card" onclick="openModal(\'champ\',\'' + cat + '\',0)">';
+  h += '<div class="champ-c">C</div>';
+  h += '<div style="font-size:2rem;flex-shrink:0">' + c.emoji + '</div>';
+  h += '<div class="champ-info">';
+  h += '<div class="champ-name">' + c.nombre + '</div>';
+  h += '<div class="champ-nick">' + c.apodo + '</div>';
+  h += '<div class="champ-country"><i class="fas fa-globe"></i> ' + c.pais + '</div>';
+  h += '<div class="champ-rec"><span class="rw">' + c.record.w + 'V</span><span class="rs"> — </span><span class="rl">' + c.record.l + 'D</span><span class="rs"> — </span><span class="rd2">' + c.record.d + 'E</span></div>';
+  h += '<div class="champ-meta">';
+  h += '<div class="cm"><div class="cm-v">' + c.puntos.toLocaleString() + '</div><div class="cm-l">Puntos</div></div>';
+  h += '<div class="cm"><div class="cm-v">' + c.finish + '</div><div class="cm-l">Finish</div></div>';
+  h += '<div class="cm"><div class="cm-v">' + c.edad + '</div><div class="cm-l">Edad</div></div>';
+  h += '</div></div>';
+  h += '<div class="champ-badges"><span class="b-champ"><i class="fas fa-crown"></i> Campeón</span><span class="b-streak"><i class="fas fa-fire"></i> ' + c.racha + '</span></div>';
+  h += '</div>';
+
+  h += '<div class="sec-lbl red" style="margin-top:28px"><i class="fas fa-list-ol"></i> Contendientes</div>';
+  h += '<div class="rank-header"><div>#</div><div>Peleador</div><div style="text-align:center">Récord</div><div class="hpais" style="text-align:center">País</div><div class="hracha" style="text-align:center">Racha</div><div style="text-align:center">Pts</div></div>';
+
+  d.lista.forEach(function(f, i) {
+    if (i === 5) h += '<div class="rsep"></div>';
+    var pc = f.pos===1?'t1':f.pos===2?'t2':f.pos===3?'t3':'';
+    var ti = f.trend==='up' ? '<i class="fas fa-caret-up tu pt"></i>' : f.trend==='down' ? '<i class="fas fa-caret-down td pt"></i>' : '<i class="fas fa-minus te pt"></i>';
+    var rc = f.racha.startsWith('+') ? 'rv' : 'rl2';
+    var rt = f.racha.startsWith('+') ? f.racha+'V' : f.racha.startsWith('-') ? f.racha.replace('-','')+'D' : 'EMP';
+    h += '<div class="rank-row" onclick="openModal(\'row\',\'' + cat + '\',' + i + ')" style="animation-delay:' + (i*0.035) + 's">';
+    h += '<div class="cpos"><span class="pnum ' + pc + '">' + f.pos + '</span>' + ti + '</div>';
+    h += '<div class="cnombre"><div class="favatar">' + f.emoji + '</div><div><div class="fname">' + f.nombre + '</div><div class="fnick">' + f.apodo + '</div></div></div>';
+    h += '<div class="crec"><span class="w">' + f.record.w + 'V</span> <span style="color:var(--mut)">–</span> <span class="l">' + f.record.l + 'D</span></div>';
+    h += '<div class="cpais">' + f.pais + '</div>';
+    h += '<div class="cracha"><span class="' + rc + '">' + rt + '</span></div>';
+    h += '<div class="cpts">' + f.puntos.toLocaleString() + '</div>';
+    h += '</div>';
+  });
+
+  document.getElementById('rankContainer').innerHTML = h;
+}
+
+/* ════ RENDER P4P ════ */
+function renderP4P() {
+  var h = '';
+  P4P.forEach(function(f, i) {
+    h += '<div class="p4p-card ' + (f.pos===1?'top1':'') + '" onclick="openModalP4P(' + i + ')">';
+    h += '<div class="p4p-pos">' + String(f.pos).padStart(2,'0') + '</div>';
+    h += '<div class="p4p-av">' + f.emoji + '</div>';
+    h += '<div class="p4p-info">';
+    h += '<div class="p4p-name">' + f.nombre + '</div>';
+    h += '<div class="p4p-nick">' + f.apodo + '</div>';
+    h += '<div class="p4p-meta">';
+    h += '<div class="p4p-st"><div class="p4p-sv">' + f.record.w + '-' + f.record.l + '</div><div class="p4p-sl">Récord</div></div>';
+    h += '<div class="p4p-st"><div class="p4p-sv">' + f.finish + '</div><div class="p4p-sl">Finish</div></div>';
+    h += '<div class="p4p-st"><div class="p4p-sv">' + f.edad + '</div><div class="p4p-sl">Edad</div></div>';
+    h += '</div>';
+    h += '<div class="p4p-div">' + f.div + ' · ' + f.pais + '</div>';
+    h += '</div>';
+    h += '<div class="p4p-pts">' + f.puntos.toLocaleString() + '</div>';
+    h += '</div>';
+  });
+  document.getElementById('p4pGrid').innerHTML = h;
+}
+
+/* ════ NAVEGACIÓN ════ */
+function verDiv(cat, btn) {
+  document.querySelectorAll('.f-btn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById('rankWrap').style.display = 'block';
+  document.getElementById('p4pSection').style.display = 'none';
+  renderDiv(cat);
+  toast(R[cat].cat + ' — ' + R[cat].lim);
+}
+function verP4P(btn) {
+  document.querySelectorAll('.f-btn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById('rankWrap').style.display = 'none';
+  document.getElementById('p4pSection').style.display = 'block';
+  window.scrollTo({ top: document.getElementById('p4pSection').offsetTop - 60, behavior:'smooth' });
+  toast('🏆 Libra por Libra — Top 10 del planeta');
+}
+
+/* ════ MODAL ════ */
+function fillModal(f, badge, isGold) {
+  var mc = document.getElementById('modalCard');
+  mc.className = 'modal-card' + (isGold?' gold':'');
+  document.getElementById('mAv').textContent    = f.emoji;
+  document.getElementById('mBadge').textContent = badge;
+  document.getElementById('mName').textContent  = f.nombre;
+  document.getElementById('mNick').textContent  = f.apodo || '';
+  document.getElementById('mRec').textContent   = f.record.w + '-' + f.record.l + '-' + f.record.d;
+  document.getElementById('mPts').textContent   = f.puntos ? f.puntos.toLocaleString() : '—';
+  document.getElementById('mRach').textContent  = f.racha || '—';
+  document.getElementById('mPais').textContent  = f.pais;
+  document.getElementById('mEdad').textContent  = f.edad + ' años';
+  document.getElementById('mFin').textContent   = f.finish;
+  document.getElementById('mBio').textContent   = f.bio;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function openModal(tipo, cat, idx) {
+  var f = tipo==='champ' ? R[cat].campeon : R[cat].lista[idx];
+  if (!f) return;
+  fillModal(f, tipo==='champ' ? '🏆 CAMPEÓN — '+R[cat].cat.toUpperCase() : 'N.° '+f.pos+' — '+R[cat].cat.toUpperCase(), false);
+}
+function openModalP4P(idx) {
+  var f = P4P[idx]; if (!f) return;
+  fillModal(f, 'P4P N.° '+f.pos+' — LIBRA POR LIBRA', true);
+}
+function closeModal(e) { if (e.target===document.getElementById('modalOverlay')) document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalBtn() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+/* ════ TOAST ════ */
+function toast(msg) {
+  var el = document.getElementById('toastEl');
+  document.getElementById('toastTxt').textContent = msg;
+  el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+
+/* ════ CARRUSEL ════ */
+var cI=0, cN=3, cTimer=null;
+function cGo(idx) {
+  cI = (idx + cN) % cN;
+  document.getElementById('cTrack').style.transform = 'translateX(-' + cI + '00%)';
+  document.querySelectorAll('.c-slide').forEach(function(s,i){ s.classList.toggle('on', i===cI); });
+  document.querySelectorAll('.c-dot').forEach(function(d,i){ d.classList.toggle('on', i===cI); });
+  var bar = document.getElementById('cBar');
+  bar.classList.remove('run');
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  clearTimeout(cTimer);
+  setTimeout(function(){
+    bar.classList.add('run');
+    cTimer = setTimeout(function(){ cGo(cI+1); }, 5000);
+  }, 60);
+}
+function cMove(dir){ cGo(cI + dir); }
+/* Pausa al hover */
+var cWrap = document.querySelector('.carousel-wrap');
+if (cWrap) {
+  cWrap.addEventListener('mouseenter', function(){ clearTimeout(cTimer); document.getElementById('cBar').classList.remove('run'); });
+  cWrap.addEventListener('mouseleave', function(){ cGo(cI); });
+}
+/* Teclado */
+document.addEventListener('keydown', function(e){
+  if (e.key==='ArrowLeft') cMove(-1);
+  if (e.key==='ArrowRight') cMove(1);
+});
+
+/* ════ INIT ════ */
+renderDiv('pluma');
+renderP4P();
+cGo(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MMA ARENA | Próximos Eventos</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="eventos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">   
+</head>
+<body>
+
+    <!-- Navegación premium -->
+    <nav class="premium-nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-dragon"></i>
+                <span>ARENA</span>
+            </div>
+            <div class="nav-links">
+                <a href="examen2.0.html"><i class="fas fa-home"></i> INICIO</a>
+                <a href="peleadores.html"><i class="fas fa-users"></i> PELEADORES</a>
+                <a href="ranking.html"><i class="fas fa-chart-line"></i> RANKING</a>
+                <a href="videos.html"><i class="fas fa-video"></i> VIDEOS</a>
+                <a href="eventos.html" class="active"><i class="fas fa-ticket-alt"></i> EVENTOS</a>
+            </div>
+            <div class="nav-user">
+                <i class="fas fa-crown"></i>
+                <span id="nombreGuerreroNav">Guerrero</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="events-hero">
+        <h1><i class="fas fa-ticket-alt"></i> PRÓXIMOS EVENTOS</h1>
+        <p>La emoción del octágono continúa. Descubre los próximos eventos, las peleas programadas y cómo ser parte de la acción en vivo.</p>
+    </div>
+
+    <!-- CONTADOR REGRESIVO - RELOJ FUNCIONAL -->
+    <div class="events-countdown">
+        <div class="countdown-card">
+            <h3><i class="fas fa-hourglass-half"></i> PRÓXIMO EVENTO</h3>
+            <div class="countdown-timer" id="countdownTimer">
+                <span id="days">00</span>
+                <span id="hours">00</span>
+                <span id="minutes">00</span>
+                <span id="seconds">00</span>
+            </div>
+            <p class="next-event-name">🔥 UFC 330: Topuria vs Gaethje</p>
+            <p class="next-event-location"><i class="fas fa-map-marker-alt"></i> T-Mobile Arena, Las Vegas</p>
+            <p style="margin-top: 15px; font-size: 0.7rem; color: #6b7280; letter-spacing: 1px;">
+                <i class="fas fa-clock"></i> DÍAS &nbsp;|&nbsp; HORAS &nbsp;|&nbsp; MINUTOS &nbsp;|&nbsp; SEGUNDOS
+            </p>
+        </div>
+    </div>
+
+    <!-- COUNTDOWN SCRIPT INLINE — no depende de archivos externos -->
+    <script>
+        (function () {
+            // 👇 Cambia esta fecha cuando haya un nuevo evento
+            var fechaEvento = new Date('2026-06-18T22:00:00');
+
+            function pad(n) {
+                return n < 10 ? '0' + n : '' + n;
+            }
+
+            function actualizar() {
+                var ahora = new Date();
+                var diff  = fechaEvento.getTime() - ahora.getTime();
+
+                if (diff <= 0) {
+                    document.getElementById('days').textContent    = '00';
+                    document.getElementById('hours').textContent   = '00';
+                    document.getElementById('minutes').textContent = '00';
+                    document.getElementById('seconds').textContent = '00';
+                    clearInterval(intervalo);
+                    return;
+                }
+
+                var dias    = Math.floor(diff / (1000 * 60 * 60 * 24));
+                var horas   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                var minutos = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                var segs    = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent    = pad(dias);
+                document.getElementById('hours').textContent   = pad(horas);
+                document.getElementById('minutes').textContent = pad(minutos);
+                document.getElementById('seconds').textContent = pad(segs);
+            }
+
+            actualizar(); // primera llamada inmediata
+            var intervalo = setInterval(actualizar, 1000);
+        })();
+    </script>
+
+    <!-- Contenedor de eventos -->
+    <div class="events-container" id="eventsContainer"></div>
+
+    <!-- ========================================
+         GALERÍA DE EVENTOS - MENÚ EXPANDIBLE
+         ======================================== -->
+    <style>
+        .galeria-section {
+            max-width: 1100px;
+            margin: 60px auto 80px;
+            padding: 0 24px;
+        }
+        .galeria-titulo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .galeria-titulo h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: 0 0 8px;
+        }
+        .galeria-titulo h2 span { color: #ef4444; }
+        .galeria-titulo p {
+            color: #6b7280;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .evento-card {
+            background: #111111;
+            border: 1px solid #1f1f1f;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+        .evento-card.abierto { border-color: #ef4444; }
+        .evento-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 28px;
+            cursor: pointer;
+            user-select: none;
+            gap: 16px;
+            transition: background 0.2s ease;
+        }
+        .evento-header:hover { background: #161616; }
+        .evento-card.abierto .evento-header { border-bottom: 1px solid #1f1f1f; }
+        .evento-header-izq {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex: 1;
+            min-width: 0;
+        }
+        .evento-numero {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #1f1f1f;
+            line-height: 1;
+            min-width: 48px;
+            transition: color 0.3s ease;
+        }
+        .evento-card.abierto .evento-numero { color: #ef4444; }
+        .evento-info-header { min-width: 0; }
+        .evento-nombre {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .evento-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+        .evento-fecha-tag, .evento-lugar-tag {
+            font-size: 0.72rem;
+            color: #6b7280;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .evento-fecha-tag i, .evento-lugar-tag i { color: #ef4444; font-size: 0.65rem; }
+        .evento-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .badge-proximo  { background: rgba(239,68,68,0.15);  color: #ef4444;  border: 1px solid rgba(239,68,68,0.3); }
+        .badge-vendido  { background: rgba(107,114,128,0.15); color: #6b7280; border: 1px solid rgba(107,114,128,0.3); }
+        .badge-pocas    { background: rgba(245,158,11,0.15);  color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+        .evento-chevron {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.35s ease, background 0.3s ease, border-color 0.3s ease;
+        }
+        .evento-card.abierto .evento-chevron {
+            transform: rotate(180deg);
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+        .evento-chevron i { color: #6b7280; font-size: 0.75rem; transition: color 0.3s ease; }
+        .evento-card.abierto .evento-chevron i { color: #ffffff; }
+        .evento-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .evento-panel-inner {
+            padding: 24px 28px 28px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 640px) {
+            .evento-panel-inner { grid-template-columns: 1fr; }
+        }
+        .evento-img-wrap {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            background: #0a0a0a;
+            border: 1px solid #1f1f1f;
+        }
+        .evento-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+        .evento-img-wrap:hover img { transform: scale(1.04); }
+        .evento-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .evento-img-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: repeating-linear-gradient(45deg, #0f0f0f, #0f0f0f 10px, #111 10px, #111 20px);
+        }
+        .evento-img-placeholder i { font-size: 2.5rem; color: #2a2a2a; }
+        .evento-img-placeholder span { font-size: 0.65rem; color: #2a2a2a; letter-spacing: 3px; text-transform: uppercase; }
+        .evento-detalle { display: flex; flex-direction: column; gap: 14px; }
+        .evento-pelea-estelar {
+            background: #0a0a0a;
+            border: 1px solid #1f1f1f;
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+        .pelea-label {
+            font-size: 0.6rem;
+            color: #ef4444;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .pelea-vs {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .peleador-nombre {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.8rem, 1.5vw, 1rem);
+            font-weight: 800;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+        .vs-badge {
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: #ef4444;
+            letter-spacing: 2px;
+            padding: 2px 8px;
+            border: 1px solid rgba(239,68,68,0.4);
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .evento-stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .evento-stat {
+            background: #0a0a0a;
+            border: 1px solid #1f1f1f;
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+        .stat-label { font-size: 0.58rem; color: #4b5563; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+        .stat-valor { font-family: 'Montserrat', sans-serif; font-size: 0.9rem; font-weight: 700; color: #d1d5db; }
+        .evento-btn-tickets {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: #ef4444;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease;
+            margin-top: auto;
+        }
+        .evento-btn-tickets:hover { background: #dc2626; transform: translateY(-1px); }
+        .evento-btn-tickets:active { transform: translateY(0); }
+        .evento-btn-tickets.vendido { background: #1f1f1f; color: #4b5563; cursor: not-allowed; }
+        .evento-btn-tickets.vendido:hover { background: #1f1f1f; transform: none; }
+    </style>
+
+    <section class="galeria-section">
+        <div class="galeria-titulo">
+            <h2><i class="fas fa-fire"></i> CARTELERA <span>2026</span></h2>
+            <p>Selecciona un evento para ver detalles y entradas</p>
+        </div>
+
+        <div id="galeriaEventos">
+
+            <!-- EVENTO 1 -->
+            <div class="evento-card" id="evCard1">
+                <div class="evento-header" onclick="toggleEvento('evCard1')">
+                    <div class="evento-header-izq">
+                        <div class="evento-numero">01</div>
+                        <div class="evento-info-header">
+                            <div class="evento-nombre">UFC 330: Topuria vs Gaethje</div>
+                            <div class="evento-meta">
+                                <span class="evento-fecha-tag"><i class="fas fa-calendar-alt"></i> 18 JUN 2026</span>
+                                <span class="evento-lugar-tag"><i class="fas fa-map-marker-alt"></i> Las Vegas, NV</span>
+                                <span class="evento-badge badge-proximo">Próximo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="evento-chevron"><i class="fas fa-chevron-down"></i></div>
+                </div>
+                <div class="evento-panel">
+                    <div class="evento-panel-inner">
+                        <div class="evento-img-wrap">
+                            <!-- Reemplaza el src con la ruta real de tu imagen -->
+                            <img src="justinvsilia"
+                                 onerror="this.style.display='none';this.parentElement.querySelector('.evento-img-placeholder').style.display='flex';"
+                                 alt="UFC 330">
+                            <div class="evento-img-overlay"></div>
+                            <div class="evento-img-placeholder" style="display:none;">
+                                <i class="fas fa-image"></i>
+                                <span>imagen del evento</span>
+                            </div>
+                        </div>
+                        <div class="evento-detalle">
+                            <div class="evento-pelea-estelar">
+                                <div class="pelea-label"><i class="fas fa-star"></i> Pelea estelar</div>
+                                <div class="pelea-vs">
+                                    <span class="peleador-nombre">Topuria</span>
+                                    <span class="vs-badge">VS</span>
+                                    <span class="peleador-nombre">Gaethje</span>
+                                </div>
+                            </div>
+                            <div class="evento-stats-row">
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-trophy"></i> Título</div><div class="stat-valor">Ligero UFC</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-users"></i> Aforo</div><div class="stat-valor">20,000</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-building"></i> Arena</div><div class="stat-valor">T-Mobile Arena</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-clock"></i> Inicio</div><div class="stat-valor">10:00 PM ET</div></div>
+                            </div>
+                            <button class="evento-btn-tickets" onclick="comprarTickets('UFC 330')">
+                                <i class="fas fa-ticket-alt"></i> COMPRAR ENTRADAS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EVENTO 2 -->
+            <div class="evento-card" id="evCard2">
+                <div class="evento-header" onclick="toggleEvento('evCard2')">
+                    <div class="evento-header-izq">
+                        <div class="evento-numero">02</div>
+                        <div class="evento-info-header">
+                            <div class="evento-nombre">UFC Fight Night: Movsar vs Lerone Murphy</div>
+                            <div class="evento-meta">
+                                <span class="evento-fecha-tag"><i class="fas fa-calendar-alt"></i> 12 JUL 2026</span>
+                                <span class="evento-lugar-tag"><i class="fas fa-map-marker-alt"></i> Houston, TX</span>
+                                <span class="evento-badge badge-pocas">Pocas entradas</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="evento-chevron"><i class="fas fa-chevron-down"></i></div>
+                </div>
+                <div class="evento-panel">
+                    <div class="evento-panel-inner">
+                        <div class="evento-img-wrap">
+                            <img src="lerone"
+                                 onerror="this.style.display='none';this.parentElement.querySelector('.evento-img-placeholder').style.display='flex';"
+                                 alt="Fight Night Movsar vs Lerone Murphy">
+                            <div class="evento-img-overlay"></div>
+                            <div class="evento-img-placeholder" style="display:none;">
+                                <i class="fas fa-image"></i>
+                                <span>imagen del evento</span>
+                            </div>
+                        </div>
+                        <div class="evento-detalle">
+                            <div class="evento-pelea-estelar">
+                                <div class="pelea-label"><i class="fas fa-star"></i> Pelea estelar</div>
+                                <div class="pelea-vs">
+                                    <span class="peleador-nombre">Movsar</span>
+                                    <span class="vs-badge">VS</span>
+                                    <span class="peleador-nombre">Lerone Murphy</span>
+                                </div>
+                            </div>
+                            <div class="evento-stats-row">
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-trophy"></i> Título</div><div class="stat-valor">pluma UFC</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-users"></i> Aforo</div><div class="stat-valor">18,500</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-building"></i> Arena</div><div class="stat-valor">Toyota Center</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-clock"></i> Inicio</div><div class="stat-valor">9:00 PM ET</div></div>
+                            </div>
+                            <button class="evento-btn-tickets" onclick="comprarTickets('Fight Night Movsar vs Lerone Murphy')">
+                                <i class="fas fa-ticket-alt"></i> COMPRAR ENTRADAS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EVENTO 3 -->
+            <div class="evento-card" id="evCard3">
+                <div class="evento-header" onclick="toggleEvento('evCard3')">
+                    <div class="evento-header-izq">
+                        <div class="evento-numero">03</div>
+                        <div class="evento-info-header">
+                            <div class="evento-nombre">UFC 331: conor mcgregor vs max holloway</div>
+                            <div class="evento-meta">
+                                <span class="evento-fecha-tag"><i class="fas fa-calendar-alt"></i> 09 AGO 2026</span>
+                                <span class="evento-lugar-tag"><i class="fas fa-map-marker-alt"></i> Sydney, Australia</span>
+                                <span class="evento-badge badge-proximo">Disponible</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="evento-chevron"><i class="fas fa-chevron-down"></i></div>
+                </div>
+                <div class="evento-panel">
+                    <div class="evento-panel-inner">
+                        <div class="evento-img-wrap">
+                            <img src="mcp"
+                                 onerror="this.style.display='none';this.parentElement.querySelector('.evento-img-placeholder').style.display='flex';"
+                                 alt="UFC 331">
+                            <div class="evento-img-overlay"></div>
+                            <div class="evento-img-placeholder" style="display:none;">
+                                <i class="fas fa-image"></i>
+                                <span>imagen del evento</span>
+                            </div>
+                        </div>
+                        <div class="evento-detalle">
+                            <div class="evento-pelea-estelar">
+                                <div class="pelea-label"><i class="fas fa-star"></i> Pelea estelar</div>
+                                <div class="pelea-vs">
+                                    <span class="peleador-nombre">Conor McGregor</span>
+                                    <span class="vs-badge">VS</span>
+                                    <span class="peleador-nombre">Max Holloway</span>
+                                </div>
+                            </div>
+                            <div class="evento-stats-row">
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-trophy"></i> Título</div><div class="stat-valor">peso welter</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-users"></i> Aforo</div><div class="stat-valor">21,000</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-building"></i> Arena</div><div class="stat-valor">Qudos Bank Arena</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-clock"></i> Inicio</div><div class="stat-valor">8:00 PM AEST</div></div>
+                            </div>
+                            <button class="evento-btn-tickets" onclick="comprarTickets('UFC 331')">
+                                <i class="fas fa-ticket-alt"></i> COMPRAR ENTRADAS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EVENTO 4 -->
+            <div class="evento-card" id="evCard4">
+                <div class="evento-header" onclick="toggleEvento('evCard4')">
+                    <div class="evento-header-izq">
+                        <div class="evento-numero">04</div>
+                        <div class="evento-info-header">
+                            <div class="evento-nombre">UFC 227: JDM vs Prates</div>
+                            <div class="evento-meta">
+                                <span class="evento-fecha-tag"><i class="fas fa-calendar-alt"></i> 05 SEP 2026</span>
+                                <span class="evento-lugar-tag"><i class="fas fa-map-marker-alt"></i> Nueva York, NY</span>
+                                <span class="evento-badge badge-vendido">Agotado</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="evento-chevron"><i class="fas fa-chevron-down"></i></div>
+                </div>
+                <div class="evento-panel">
+                    <div class="evento-panel-inner">
+                        <div class="evento-img-wrap">
+                            <img src="kkl"
+                                 onerror="this.style.display='none';this.parentElement.querySelector('.evento-img-placeholder').style.display='flex';"
+                                 alt="UFC 227">
+                            <div class="evento-img-overlay"></div>
+                            <div class="evento-img-placeholder" style="display:none;">
+                                <i class="fas fa-image"></i>
+                                <span>imagen del evento</span>
+                            </div>
+                        </div>
+                        <div class="evento-detalle">
+                            <div class="evento-pelea-estelar">
+                                <div class="pelea-label"><i class="fas fa-star"></i> Pelea estelar</div>
+                                <div class="pelea-vs">
+                                    <span class="peleador-nombre">Jack della magdalena</span>
+                                    <span class="vs-badge">VS</span>
+                                    <span class="peleador-nombre">Carlos Prates</span>
+                                </div>
+                            </div>
+                            <div class="evento-stats-row">
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-trophy"></i> Título</div><div class="stat-valor">Welter UFC</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-users"></i> Aforo</div><div class="stat-valor">20,789</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-building"></i> Arena</div><div class="stat-valor">Madison Sq. Garden</div></div>
+                                <div class="evento-stat"><div class="stat-label"><i class="fas fa-clock"></i> Inicio</div><div class="stat-valor">10:00 PM ET</div></div>
+                            </div>
+                            <button class="evento-btn-tickets vendido" disabled>
+                                <i class="fas fa-times-circle"></i> ENTRADAS AGOTADAS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- JS del acordeón de eventos -->
+    <script>
+        // Abre/cierra una card — comportamiento acordeón (cierra las demás)
+        function toggleEvento(id) {
+            var todas = document.querySelectorAll('.evento-card');
+            var target = document.getElementById(id);
+            var estaAbierto = target.classList.contains('abierto');
+
+            // Cierra todas primero
+            todas.forEach(function(card) {
+                card.classList.remove('abierto');
+                card.querySelector('.evento-panel').style.maxHeight = '0px';
+            });
+
+            // Si la clickeada estaba cerrada, la abre
+            if (!estaAbierto) {
+                target.classList.add('abierto');
+                var panel = target.querySelector('.evento-panel');
+                panel.style.maxHeight = panel.scrollHeight + 'px';
+            }
+        }
+
+        // Botón comprar entradas
+        function comprarTickets(nombreEvento) {
+            alert('Redirigiendo a compra de entradas para:\n' + nombreEvento);
+            // Para redirigir a una página real:
+            // window.location.href = 'tickets.html?evento=' + encodeURIComponent(nombreEvento);
+        }
+    </script>
+
+    <footer class="premium-footer">
+        <div class="footer-content">
+            <div class="footer-copy">
+                <i class="fas fa-copyright"></i> MMA 2026 — Luis Fernando Solis Garcia
+            </div>
+            <div class="footer-social">
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+            <div class="footer-motto">
+                SANGRE, RESPETO Y GLORIA
+            </div>
+        </div>
+    </footer>
+
+    <script src="motor.js"></script>
+    <script src="eventos.js"></script>
+</body>
+</html>
